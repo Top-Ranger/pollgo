@@ -146,3 +146,100 @@ pre {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
 }
+
+.pollgo-panel {
+    padding: 0.5rem 1rem;
+    margin: 0.75rem 0;
+}
+
+.pollgo-type-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.pollgo-description {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pollgo-config {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: monospace;
+}
+
+.pollgo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+}
+
+.pollgo-row input[type="text"] {
+    flex: 1 1 12rem;
+    min-width: 8rem;
+}
+
+.pollgo-row input[type="number"] {
+    width: 6rem;
+}
+
+.pollgo-row input[type="color"] {
+    width: 3rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.pollgo-add-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+}
+
+.pollgo-count {
+    width: 4.5rem;
+}
+
+.pollgo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.pollgo-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pollgo-credentials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pollgo-submit-area {
+    margin-top: 0.75rem;
+}
+
+.pollgo-dsgvo,
+.pollgo-notime {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pollgo-message {
+    color: #A00000;
+    font-weight: bold;
+    min-height: 1.2em;
+    margin: 0.25rem 0;
+}
