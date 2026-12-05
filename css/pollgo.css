@@ -243,3 +243,41 @@ pre {
     min-height: 1.2em;
     margin: 0.25rem 0;
 }
+
+.pollgo-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.4rem 0;
+}
+
+.pollgo-cal {
+    width: auto;
+}
+
+.pollgo-cal td {
+    text-align: center;
+    min-width: 2.2rem;
+}
+
+.pollgo-cal-day {
+    width: 100%;
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.2rem 0;
+}
+
+.pollgo-cal-day:hover {
+    text-decoration: underline;
+}
+
+.pollgo-cal-day.pollgo-cal-selected {
+    background-color: var(--primary-colour-light);
+    font-weight: bold;
+}
+
+.pollgo-cal-day.pollgo-cal-today {
+    text-decoration: underline;
+}

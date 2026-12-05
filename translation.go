@@ -52,6 +52,13 @@ type Translation struct {
 	NewPoll                    string
 	NormalPoll                 string
 	AppointmentPoll            string
+	CalendarPoll               string
+	Dates                      string
+	AddDate                    string
+	AddDateRange               string
+	PreviousMonth              string
+	NextMonth                  string
+	InvalidDateRange           string
 	Question                   string
 	AnswerOption               string
 	Value                      string
