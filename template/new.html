@@ -652,14 +652,21 @@
     function placePanelNearCalendar(panel) {
       let w = document.getElementById("calendar_widget");
       if (w && w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
-      // Center the panel in the viewport purely via CSS (no measuring, so
-      // the first open is identical to every later open); max-width and
-      // max-height in the stylesheet guarantee it always fits.
-      panel.style.position = "fixed";
-      panel.style.left = "50%";
-      panel.style.top = "50%";
-      panel.style.transform = "translate(-50%, -50%)";
       panel.style.display = "block";
+      panel.style.position = "fixed";
+      panel.style.top = "50%";
+      let vw = window.innerWidth || 1024;
+      if (vw > 700 && w.getBoundingClientRect) {
+        // desktop: anchor at the calendar's left edge, clamped into the viewport
+        let r = w.getBoundingClientRect();
+        let pw = panel.offsetWidth || r.width || 300;
+        panel.style.left = Math.max(8, Math.min(r.left, vw - pw - 8)) + "px";
+        panel.style.transform = "translateY(-50%)";
+      } else {
+        // mobile/narrow: horizontally centered (max-width in CSS keeps it inside)
+        panel.style.left = "50%";
+        panel.style.transform = "translate(-50%, -50%)";
+      }
     }
 
     let timePanel = document.createElement("div");
