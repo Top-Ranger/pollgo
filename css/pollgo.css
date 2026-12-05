@@ -281,7 +281,14 @@ pre {
 
 .pollgo-cal td {
     text-align: center;
+    vertical-align: top;
     min-width: 2.2rem;
+}
+
+.pollgo-cal-day,
+.pollgo-cal-add,
+.pollgo-cal-day-remove {
+    vertical-align: top;
 }
 
 .pollgo-cal-day {
