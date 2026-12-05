@@ -657,7 +657,9 @@
       if (w.getBoundingClientRect) {
         let r = w.getBoundingClientRect();
         let ph = panel.offsetHeight || (panel.getBoundingClientRect ? panel.getBoundingClientRect().height : 300);
+        let pw = panel.offsetWidth || (panel.getBoundingClientRect ? panel.getBoundingClientRect().width : 300);
         let vh = window.innerHeight || 800;
+        let vw = window.innerWidth || 1024;
         let top = r.bottom + 4;
         if (top + ph > vh - 8) {
           top = r.top - ph - 4; // not enough space below -> place above the calendar
@@ -665,8 +667,13 @@
         if (top < 0) {
           top = Math.max(0, vh - ph - 8);
         }
+        // horizontally centered on the screen, clamped to the viewport
+        let left = Math.max(8, Math.floor((vw - pw) / 2));
+        if (left + pw > vw - 8) {
+          left = Math.max(8, vw - pw - 8);
+        }
         panel.style.position = "fixed";
-        panel.style.left = Math.max(0, r.left) + "px";
+        panel.style.left = left + "px";
         panel.style.top = top + "px";
       }
     }

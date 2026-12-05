@@ -276,13 +276,40 @@ pre {
 }
 
 .pollgo-cal {
-    width: auto;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.pollgo-cal th {
+    padding-left: 2px;
+    padding-right: 2px;
 }
 
 .pollgo-cal td {
     text-align: center;
     vertical-align: top;
-    min-width: 2.2rem;
+    min-width: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+    overflow-wrap: break-word;
+}
+
+.pollgo-cal-day {
+    width: 100%;
+    padding: 0.1rem 0;
+}
+
+.pollgo-cal-slot {
+    font-size: x-small;
+}
+
+@media (max-width: 700px) {
+    .pollgo-cal th,
+    .pollgo-cal-day,
+    .pollgo-cal-add,
+    .pollgo-cal-day-remove {
+        font-size: small;
+    }
 }
 
 .pollgo-cal-day,
@@ -366,6 +393,8 @@ pre {
     border-radius: 0.3rem;
     padding: 0.4rem;
     display: inline-block;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
 }
 
 .pollgo-time-cols {
@@ -420,6 +449,7 @@ pre {
     font: inherit;
     cursor: pointer;
     padding: 0.3rem 0.5rem;
+    white-space: nowrap;
 }
 
 .pollgo-date-row {
