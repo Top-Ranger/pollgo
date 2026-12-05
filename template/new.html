@@ -661,6 +661,8 @@
     timePanel.setAttribute("aria-label", labelTime);
     document.getElementById("calendar_poll").appendChild(timePanel);
     let timePanelDate = null;
+    let selHour = 12;
+    let selMinute = 0;
 
     function closeTimePanel() {
       timePanel.style.display = "none";
@@ -669,27 +671,64 @@
 
     function buildTimePanel() {
       timePanel.textContent = "";
+      let cols = document.createElement("div");
+      cols.className = "pollgo-time-cols";
+      let hourCol = document.createElement("div");
+      hourCol.className = "pollgo-time-col";
       for (let h = 0; h < 24; h++) {
-        for (let m = 0; m < 60; m += 15) {
-          let t = ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2);
-          let b = document.createElement("button");
-          b.type = "button";
-          b.className = "pollgo-time-option";
-          b.textContent = t;
-          b.addEventListener("click", function() {
-            if (timePanelDate) {
-              let row = calendarRowForDate(timePanelDate);
-              if (!row) {
-                addCalendarDate(timePanelDate);
-                row = calendarRowForDate(timePanelDate);
-              }
-              if (row) { addCalendarTime(row, t); }
-            }
-            closeTimePanel();
-          });
-          timePanel.appendChild(b);
-        }
+        let t = ("0" + h).slice(-2);
+        let b = document.createElement("button");
+        b.type = "button";
+        b.className = "pollgo-time-option";
+        b.textContent = t;
+        b.setAttribute("data-value", t);
+        if (h === selHour) { b.classList.add("pollgo-time-option-sel"); }
+        b.addEventListener("click", function() {
+          selHour = h;
+          let opts = hourCol.querySelectorAll(".pollgo-time-option");
+          for (let i = 0; i < opts.length; i++) { opts[i].classList.remove("pollgo-time-option-sel"); }
+          this.classList.add("pollgo-time-option-sel");
+        });
+        hourCol.appendChild(b);
       }
+      let minCol = document.createElement("div");
+      minCol.className = "pollgo-time-col";
+      for (let m = 0; m < 60; m++) {
+        let t = ("0" + m).slice(-2);
+        let b = document.createElement("button");
+        b.type = "button";
+        b.className = "pollgo-time-option";
+        b.textContent = t;
+        b.setAttribute("data-value", t);
+        if (m === selMinute) { b.classList.add("pollgo-time-option-sel"); }
+        b.addEventListener("click", function() {
+          selMinute = m;
+          let opts = minCol.querySelectorAll(".pollgo-time-option");
+          for (let i = 0; i < opts.length; i++) { opts[i].classList.remove("pollgo-time-option-sel"); }
+          this.classList.add("pollgo-time-option-sel");
+        });
+        minCol.appendChild(b);
+      }
+      cols.appendChild(hourCol);
+      cols.appendChild(minCol);
+      timePanel.appendChild(cols);
+      let confirmBtn = document.createElement("button");
+      confirmBtn.type = "button";
+      confirmBtn.className = "pollgo-time-confirm";
+      confirmBtn.textContent = labelAddTime;
+      confirmBtn.addEventListener("click", function() {
+        if (timePanelDate) {
+          let t = ("0" + selHour).slice(-2) + ":" + ("0" + selMinute).slice(-2);
+          let row = calendarRowForDate(timePanelDate);
+          if (!row) {
+            addCalendarDate(timePanelDate);
+            row = calendarRowForDate(timePanelDate);
+          }
+          if (row) { addCalendarTime(row, t); }
+        }
+        closeTimePanel();
+      });
+      timePanel.appendChild(confirmBtn);
     }
 
     function openTimePickerFor(dateStr) {

@@ -334,24 +334,49 @@ pre {
     border: 1px solid var(--contra-dark);
     border-radius: 0.3rem;
     padding: 0.4rem;
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-    gap: 0.2rem;
+    display: inline-block;
+}
+
+.pollgo-time-cols {
+    display: flex;
+    gap: 0.3rem;
     max-height: 40vh;
+}
+
+.pollgo-time-col {
     overflow-y: auto;
+    max-height: 40vh;
+    width: 4rem;
+    border: 1px solid #BBBBBB;
+    border-radius: 0.2rem;
 }
 
 .pollgo-time-option {
+    display: block;
+    width: 100%;
     font: inherit;
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border: 1px solid #BBBBBB;
-    border-radius: 0.2rem;
-    background-color: #FFFFFF;
+    padding: 0.25rem 0;
+    border: none;
+    background: none;
+    text-align: center;
 }
 
 .pollgo-time-option:hover {
     background-color: var(--primary-colour-light);
+}
+
+.pollgo-time-option-sel {
+    background-color: var(--primary-colour-light);
+    font-weight: bold;
+}
+
+.pollgo-time-confirm {
+    margin-top: 0.4rem;
+    width: 100%;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.3rem 0.5rem;
 }
 
 .pollgo-date-row {
