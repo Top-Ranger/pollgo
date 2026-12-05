@@ -788,6 +788,19 @@
       closeTimePanel();
     });
 
+    // Scrolling the page must not change date/time input values (native
+    // wheel behaviour of input[type=date]/[type=time]); users can still
+    // click into the field and type or pick a value.
+    let calPoll = document.getElementById("calendar_poll");
+    if (calPoll) {
+      calPoll.addEventListener("wheel", function(e) {
+        let t = e.target;
+        if (t && t.matches && (t.matches("input[type='time']") || t.matches("input[type='date']"))) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    }
+
     calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, {
       onToggleDay: function(dateStr) {
         let dates = calendarDates();
