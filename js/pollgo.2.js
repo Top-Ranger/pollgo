@@ -28,6 +28,7 @@ function pollgoCreateCalendar(container, getSelected, onToggleDay) {
     let weekdays = cfg.weekdays || ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     let prevLabel = cfg.prevMonth || "Previous month";
     let nextLabel = cfg.nextMonth || "Next month";
+    let wholeDayLabel = cfg.wholeDay || "whole day";
 
     let today = new Date();
     let todayStr = pollgoFormatDate(today);
@@ -121,12 +122,22 @@ function pollgoCreateCalendar(container, getSelected, onToggleDay) {
                 if (selected[dateStr]) {
                     b.classList.add("pollgo-cal-selected");
                     let slots = selected[dateStr];
+                    let slotsBox = document.createElement("span");
+                    slotsBox.className = "pollgo-cal-slots";
                     if (slots.length > 0) {
-                        let slotSpan = document.createElement("span");
-                        slotSpan.className = "pollgo-cal-slots";
-                        slotSpan.textContent = slots.join(" ");
-                        b.appendChild(slotSpan);
+                        for (let s = 0; s < slots.length; s++) {
+                            let slotSpan = document.createElement("span");
+                            slotSpan.className = "pollgo-cal-slot";
+                            slotSpan.textContent = slots[s];
+                            slotsBox.appendChild(slotSpan);
+                        }
+                    } else {
+                        let wholeSpan = document.createElement("span");
+                        wholeSpan.className = "pollgo-cal-slot pollgo-cal-whole";
+                        wholeSpan.textContent = wholeDayLabel;
+                        slotsBox.appendChild(wholeSpan);
                     }
+                    b.appendChild(slotsBox);
                 }
                 if (dateStr === todayStr) {
                     b.classList.add("pollgo-cal-today");

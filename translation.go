@@ -59,6 +59,7 @@ type Translation struct {
 	PreviousMonth              string
 	NextMonth                  string
 	InvalidDateRange           string
+	DeleteDateConfirm          string
 	Question                   string
 	AnswerOption               string
 	Value                      string

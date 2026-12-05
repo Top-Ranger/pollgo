@@ -31,6 +31,7 @@
     "PreviousMonth": "Previous month",
     "NextMonth": "Next month",
     "InvalidDateRange": "Start date must be before or equal to end date",
+    "DeleteDateConfirm": "Delete this date including all its times?",
     "Question": "Question",
     "AnswerOption": "Answer option",
     "Value": "Value",

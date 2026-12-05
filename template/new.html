@@ -409,6 +409,9 @@
           renumberList(this);
           return;
         }
+        if (btn.classList.contains("pollgo-date-remove") && !window.confirm(msgDeleteDate)) {
+          return;
+        }
         let rows = this.querySelectorAll(":scope > .pollgo-row");
         if (rows.length <= 1 && this.getAttribute("data-allow-empty") !== "true") { return; }
         let row = btn.closest(".pollgo-row");
@@ -467,11 +470,13 @@
     let labelTime = {{.Translation.Time}};
     let labelAddTime = {{.Translation.AddTime}};
     let msgInvalidRange = {{.Translation.InvalidDateRange}};
+    let msgDeleteDate = {{.Translation.DeleteDateConfirm}};
 
     window.PollGoCalendar = {
       weekdays: [{{.Translation.WeekdayMonday}}, {{.Translation.WeekdayTuesday}}, {{.Translation.WeekdayWednesday}}, {{.Translation.WeekdayThursday}}, {{.Translation.WeekdayFriday}}, {{.Translation.WeekdaySaturday}}, {{.Translation.WeekdaySunday}}],
       prevMonth: {{.Translation.PreviousMonth}},
-      nextMonth: {{.Translation.NextMonth}}
+      nextMonth: {{.Translation.NextMonth}},
+      wholeDay: {{.Translation.NoTime}}
     };
 
     let calendarList = document.getElementById("calendar_dates");
@@ -592,6 +597,12 @@
       addTimeBtn.addEventListener("click", function() {
         addCalendarTime(row, newTime.value);
         newTime.value = "";
+      });
+      newTime.addEventListener("change", function() {
+        if (this.value) {
+          addCalendarTime(row, this.value);
+          this.value = "";
+        }
       });
 
       return row;

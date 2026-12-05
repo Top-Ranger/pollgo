@@ -294,6 +294,14 @@ pre {
     font-weight: normal;
 }
 
+.pollgo-cal-slot {
+    display: block;
+}
+
+.pollgo-cal-whole {
+    font-style: italic;
+}
+
 .pollgo-date-row {
     align-items: flex-start;
 }

@@ -31,6 +31,7 @@
     "PreviousMonth": "Vorheriger Monat",
     "NextMonth": "N\u00e4chster Monat",
     "InvalidDateRange": "Anfangsdatum muss vor oder gleich dem Enddatum liegen",
+    "DeleteDateConfirm": "Dieses Datum inklusive aller Uhrzeiten l\u00f6schen?",
     "Question": "Frage",
     "AnswerOption": "Antwortoption",
     "Value": "Wert",
