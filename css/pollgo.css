@@ -25,6 +25,14 @@ html {
     height: 100%;
 }
 
+body {
+    overflow-x: hidden;
+}
+
+h1 {
+    overflow-wrap: anywhere;
+}
+
 header {
     box-sizing: border-box;
     background-color: var(--primary-colour);
