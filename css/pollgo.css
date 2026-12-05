@@ -25,6 +25,14 @@ html {
     height: 100%;
 }
 
+body {
+    overflow-x: hidden;
+}
+
+h1 {
+    overflow-wrap: anywhere;
+}
+
 header {
     box-sizing: border-box;
     background-color: var(--primary-colour);
@@ -244,10 +252,11 @@ pre {
 }
 
 .pollgo-credentials {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max-content 1fr;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.4rem 0.5rem;
+    max-width: 30rem;
 }
 
 .pollgo-submit-area {
@@ -276,13 +285,41 @@ pre {
 }
 
 .pollgo-cal {
-    width: auto;
+    width: 100%;
+    max-width: 30rem;
+    table-layout: fixed;
+}
+
+.pollgo-cal th {
+    padding-left: 2px;
+    padding-right: 2px;
 }
 
 .pollgo-cal td {
     text-align: center;
     vertical-align: top;
-    min-width: 2.2rem;
+    min-width: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+    overflow-wrap: break-word;
+}
+
+.pollgo-cal-day {
+    width: 100%;
+    padding: 0.1rem 0;
+}
+
+.pollgo-cal-slot {
+    font-size: x-small;
+}
+
+@media (max-width: 700px) {
+    .pollgo-cal th,
+    .pollgo-cal-day,
+    .pollgo-cal-add,
+    .pollgo-cal-day-remove {
+        font-size: small;
+    }
 }
 
 .pollgo-cal-day,
@@ -359,13 +396,35 @@ pre {
     font-weight: bold;
 }
 
-.pollgo-time-panel {
+.pollgo-time-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 701px) {
+    .pollgo-time-backdrop {
+        justify-content: flex-start;
+        padding-left: 1rem;
+    }
+}
+
+.pollgo-time-panel {
     background-color: #FFFFFF;
     border: 1px solid var(--contra-dark);
     border-radius: 0.3rem;
     padding: 0.4rem;
-    display: inline-block;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    box-sizing: border-box;
 }
 
 .pollgo-time-cols {
@@ -420,6 +479,7 @@ pre {
     font: inherit;
     cursor: pointer;
     padding: 0.3rem 0.5rem;
+    white-space: nowrap;
 }
 
 .pollgo-date-row {
