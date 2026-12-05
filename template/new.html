@@ -411,8 +411,10 @@
           renumberList(this);
           return;
         }
-        if (btn.classList.contains("pollgo-date-remove") && !window.confirm(msgDeleteDate)) {
-          return;
+        if (btn.classList.contains("pollgo-date-remove")) {
+          let dateRow = btn.closest(".pollgo-row");
+          let hasTimes = dateRow && dateRow.querySelectorAll(".pollgo-time-row").length > 0;
+          if (hasTimes && !window.confirm(msgDeleteDate)) { return; }
         }
         let rows = this.querySelectorAll(":scope > .pollgo-row");
         if (rows.length <= 1 && this.getAttribute("data-allow-empty") !== "true") { return; }
@@ -638,12 +640,12 @@
 
     calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, function(dateStr) {
       let dates = calendarDates();
-      let found = false;
+      let found = null;
       for (let i = 0; i < dates.length; i++) {
-        if (dates[i].date === dateStr) { found = true; break; }
+        if (dates[i].date === dateStr) { found = dates[i]; break; }
       }
       if (found) {
-        if (window.confirm(msgDeleteDate)) {
+        if (found.times.length === 0 || window.confirm(msgDeleteDate)) {
           removeCalendarDate(dateStr);
         }
       } else {
