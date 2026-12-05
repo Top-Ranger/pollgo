@@ -388,6 +388,10 @@ pre {
 }
 
 .pollgo-time-panel {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
     z-index: 10;
     background-color: #FFFFFF;
     border: 1px solid var(--contra-dark);
@@ -398,6 +402,13 @@ pre {
     max-height: calc(100vh - 16px);
     overflow-y: auto;
     box-sizing: border-box;
+}
+
+@media (min-width: 701px) {
+    .pollgo-time-panel {
+        left: 1rem;
+        transform: translateY(-50%);
+    }
 }
 
 .pollgo-time-cols {
