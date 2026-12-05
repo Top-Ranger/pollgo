@@ -272,7 +272,7 @@
           <label><input type="checkbox" id="cal_sa" name="cal_sa"> {{.Translation.WeekdaySaturday}}</label>
           <label><input type="checkbox" id="cal_su" name="cal_su"> {{.Translation.WeekdaySunday}}</label>
         </div>
-        <div id="calendar_dates" data-count="calendar_number_date" data-allow-empty="true"></div>
+        <div id="calendar_dates" data-count="calendar_number_date" data-allow-empty="true" data-calendar="true"></div>
       </fieldset>
 
       {{if .HasPassword}}
@@ -345,6 +345,10 @@
     }
 
     function renumberList(list) {
+      if (list.getAttribute("data-calendar") === "true") {
+        renumberCalendarList(list);
+        return;
+      }
       let rows = list.querySelectorAll(":scope > .pollgo-row");
       for (let i = 0; i < rows.length; i++) {
         let n = i + 1;
@@ -399,6 +403,12 @@
       lists[i].addEventListener("click", function(e) {
         let btn = e.target.closest ? e.target.closest(".pollgo-remove") : null;
         if (!btn) { return; }
+        if (btn.closest(".pollgo-time-row")) {
+          let trow = btn.closest(".pollgo-time-row");
+          trow.remove();
+          renumberList(this);
+          return;
+        }
         let rows = this.querySelectorAll(":scope > .pollgo-row");
         if (rows.length <= 1 && this.getAttribute("data-allow-empty") !== "true") { return; }
         let row = btn.closest(".pollgo-row");
@@ -454,6 +464,8 @@
 
     let labelDate = {{.Translation.Dates}};
     let labelRemove = {{.Translation.Remove}};
+    let labelTime = {{.Translation.Time}};
+    let labelAddTime = {{.Translation.AddTime}};
     let msgInvalidRange = {{.Translation.InvalidDateRange}};
 
     window.PollGoCalendar = {
@@ -470,50 +482,151 @@
       if (!calendarList) { return out; }
       let rows = calendarList.querySelectorAll(":scope > .pollgo-row");
       for (let i = 0; i < rows.length; i++) {
-        let inp = rows[i].querySelector("[data-prefix]");
-        if (inp && inp.value) { out.push(inp.value); }
+        let inp = rows[i].querySelector("input[data-prefix]");
+        if (!inp || !inp.value) { continue; }
+        let times = [];
+        let timeRows = rows[i].querySelectorAll(".pollgo-time-row");
+        for (let j = 0; j < timeRows.length; j++) {
+          let tinp = timeRows[j].querySelector("input");
+          if (tinp && tinp.value) { times.push(tinp.value); }
+        }
+        times.sort();
+        out.push({ date: inp.value, times: times });
       }
       return out;
     }
 
-    function addCalendarDate(value) {
-      if (!value || !calendarList) { return; }
-      if (calendarDates().indexOf(value) >= 0) { return; }
-      let row = document.createElement("div");
-      row.className = "pollgo-row";
+    function renumberCalendarList(list) {
+      let rows = list.querySelectorAll(":scope > .pollgo-row");
+      for (let i = 0; i < rows.length; i++) {
+        let n = i + 1;
+        let row = rows[i];
+        let dinp = row.querySelector("input[data-prefix]");
+        if (dinp) {
+          dinp.setAttribute("name", "calendardate" + n);
+          dinp.setAttribute("id", "calendardate" + n);
+        }
+        let count = row.querySelector("input[data-timecount]");
+        if (count) { count.setAttribute("name", "calendardatetime" + n); }
+        let timeRows = row.querySelectorAll(".pollgo-time-row");
+        for (let j = 0; j < timeRows.length; j++) {
+          let tinp = timeRows[j].querySelector("input");
+          if (tinp) {
+            tinp.setAttribute("name", "calendardatetime" + n + "_" + (j + 1));
+            tinp.setAttribute("id", "calendardatetime" + n + "_" + (j + 1));
+          }
+        }
+        if (count) { count.value = timeRows.length; }
+      }
+      let count = document.getElementById(list.getAttribute("data-count"));
+      if (count) { count.value = rows.length; }
+      if (calendarApi) { calendarApi.refresh(); }
+    }
+
+    function addCalendarTime(dateRow, value) {
+      if (!dateRow || !value) { return; }
+      let timeList = dateRow.querySelector(".pollgo-time-list");
+      if (!timeList) { return; }
+      let existing = timeList.querySelectorAll(".pollgo-time-row");
+      for (let i = 0; i < existing.length; i++) {
+        let inp = existing[i].querySelector("input");
+        if (inp && inp.value === value) { return; }
+      }
+      let tr = document.createElement("div");
+      tr.className = "pollgo-time-row";
       let inp = document.createElement("input");
-      inp.type = "date";
-      inp.setAttribute("data-prefix", "calendardate");
-      inp.setAttribute("aria-label", labelDate);
+      inp.type = "time";
+      inp.setAttribute("aria-label", labelTime);
       inp.value = value;
       let btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pollgo-remove";
       btn.setAttribute("aria-label", labelRemove);
       btn.textContent = "\u2715";
-      row.appendChild(inp);
-      row.appendChild(btn);
-      calendarList.appendChild(row);
+      tr.appendChild(inp);
+      tr.appendChild(btn);
+      timeList.appendChild(tr);
       renumberList(calendarList);
-      if (calendarApi) { calendarApi.refresh(); }
+    }
+
+    function createDateRow(value) {
+      let row = document.createElement("div");
+      row.className = "pollgo-row pollgo-date-row";
+
+      let inp = document.createElement("input");
+      inp.type = "date";
+      inp.setAttribute("data-prefix", "calendardate");
+      inp.setAttribute("aria-label", labelDate);
+      inp.value = value;
+      row.appendChild(inp);
+
+      let timesBox = document.createElement("div");
+      timesBox.className = "pollgo-times";
+      let count = document.createElement("input");
+      count.type = "hidden";
+      count.setAttribute("data-timecount", "");
+      count.value = "0";
+      timesBox.appendChild(count);
+      let timeList = document.createElement("div");
+      timeList.className = "pollgo-time-list";
+      timesBox.appendChild(timeList);
+      let newTime = document.createElement("input");
+      newTime.type = "time";
+      newTime.className = "pollgo-time-new";
+      newTime.setAttribute("aria-label", labelTime);
+      let addTimeBtn = document.createElement("button");
+      addTimeBtn.type = "button";
+      addTimeBtn.className = "pollgo-time-add";
+      addTimeBtn.textContent = "+ " + labelAddTime;
+      timesBox.appendChild(newTime);
+      timesBox.appendChild(addTimeBtn);
+      row.appendChild(timesBox);
+
+      let btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pollgo-remove pollgo-date-remove";
+      btn.setAttribute("aria-label", labelRemove);
+      btn.textContent = "\u2715";
+      row.appendChild(btn);
+
+      addTimeBtn.addEventListener("click", function() {
+        addCalendarTime(row, newTime.value);
+        newTime.value = "";
+      });
+
+      return row;
+    }
+
+    function addCalendarDate(value) {
+      if (!value || !calendarList) { return; }
+      let dates = calendarDates();
+      for (let i = 0; i < dates.length; i++) {
+        if (dates[i].date === value) { return; }
+      }
+      calendarList.appendChild(createDateRow(value));
+      renumberList(calendarList);
     }
 
     function removeCalendarDate(value) {
       if (!calendarList) { return; }
       let rows = calendarList.querySelectorAll(":scope > .pollgo-row");
       for (let i = 0; i < rows.length; i++) {
-        let inp = rows[i].querySelector("[data-prefix]");
+        let inp = rows[i].querySelector("input[data-prefix]");
         if (inp && inp.value === value) {
           rows[i].remove();
           break;
         }
       }
       renumberList(calendarList);
-      if (calendarApi) { calendarApi.refresh(); }
     }
 
     calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, function(dateStr) {
-      if (calendarDates().indexOf(dateStr) >= 0) {
+      let dates = calendarDates();
+      let found = false;
+      for (let i = 0; i < dates.length; i++) {
+        if (dates[i].date === dateStr) { found = true; break; }
+      }
+      if (found) {
         removeCalendarDate(dateStr);
       } else {
         addCalendarDate(dateStr);

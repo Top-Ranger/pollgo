@@ -281,3 +281,36 @@ pre {
 .pollgo-cal-day.pollgo-cal-today {
     text-decoration: underline;
 }
+
+.pollgo-cal-num {
+    display: block;
+}
+
+.pollgo-cal-slots {
+    display: block;
+    font-size: small;
+    font-weight: normal;
+}
+
+.pollgo-date-row {
+    align-items: flex-start;
+}
+
+.pollgo-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pollgo-time-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.pollgo-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}

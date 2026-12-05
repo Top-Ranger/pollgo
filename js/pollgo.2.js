@@ -14,7 +14,7 @@
 // limitations under the License.
 
 // pollgoCreateCalendar renders a month calendar into the given container.
-// getSelected() must return an array of "YYYY-MM-DD" strings of selected dates.
+// getSelected() must return an array of objects { date: "YYYY-MM-DD", times: ["HH:MM", ...] }.
 // onToggleDay(dateStr) is called when a day is clicked.
 // Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
 // prevMonth: "label", nextMonth: "label" } customises labels.
@@ -46,7 +46,7 @@ function pollgoCreateCalendar(container, getSelected, onToggleDay) {
         let selected = {};
         let dates = getSelected() || [];
         for (let i = 0; i < dates.length; i++) {
-            selected[dates[i]] = true;
+            selected[dates[i].date] = dates[i].times || [];
         }
 
         let nav = document.createElement("div");
@@ -113,10 +113,20 @@ function pollgoCreateCalendar(container, getSelected, onToggleDay) {
                 let b = document.createElement("button");
                 b.type = "button";
                 b.className = "pollgo-cal-day";
-                b.textContent = day;
                 b.setAttribute("data-date", dateStr);
+                let num = document.createElement("span");
+                num.className = "pollgo-cal-num";
+                num.textContent = day;
+                b.appendChild(num);
                 if (selected[dateStr]) {
                     b.classList.add("pollgo-cal-selected");
+                    let slots = selected[dateStr];
+                    if (slots.length > 0) {
+                        let slotSpan = document.createElement("span");
+                        slotSpan.className = "pollgo-cal-slots";
+                        slotSpan.textContent = slots.join(" ");
+                        b.appendChild(slotSpan);
+                    }
                 }
                 if (dateStr === todayStr) {
                     b.classList.add("pollgo-cal-today");

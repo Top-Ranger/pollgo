@@ -830,7 +830,10 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				return
 			}
 			dateRead := "2006-01-02"
-			dates := make([]time.Time, 0)
+			timeWrite := "02.01.2006 15:04"
+			timeWriteNoTime := "02.01.2006"
+			dateOrder := make([]string, 0)
+			dateTimes := make(map[string][][]int)
 			seen := make(map[string]bool)
 			for {
 				searchid++
@@ -853,19 +856,91 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					continue
 				}
 				seen[key] = true
-				dates = append(dates, d)
-				budget--
-				if budget < 0 {
+				dateOrder = append(dateOrder, key)
+
+				// Timeslots can be set individually per date
+				times := make([][]int, 0)
+				seenTimes := make(map[string]bool)
+				timecount, err := strconv.Atoi(r.Form.Get(fmt.Sprintf("calendardatetime%d", searchid)))
+				if err != nil {
+					timecount = 0
+				}
+				if timecount > budget*2 { // Allow for a few blank fields here
 					rw.WriteHeader(http.StatusBadRequest)
 					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
 					textTemplate.Execute(rw, t)
 					return
 				}
+				tsearch := 0
+				for {
+					tsearch++
+					if tsearch > timecount+1 {
+						break
+					}
+					tname := r.Form.Get(fmt.Sprintf("calendardatetime%d_%d", searchid, tsearch))
+					if tname == "" {
+						continue
+					}
+					split := strings.Split(tname, ":")
+					if len(split) != 2 {
+						break
+					}
+					hh, err := strconv.Atoi(split[0])
+					if err != nil {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					mm, err := strconv.Atoi(split[1])
+					if err != nil {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					if hh < 0 || hh > 23 || mm < 0 || mm > 59 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					tkey := fmt.Sprintf("%02d:%02d", hh, mm)
+					if seenTimes[tkey] {
+						continue
+					}
+					seenTimes[tkey] = true
+					times = append(times, []int{hh, mm})
+				}
+				sort.Sort(timesSort(times))
+				dateTimes[key] = times
 			}
 
-			sort.Slice(dates, func(i, j int) bool { return dates[i].Before(dates[j]) })
-			for i := range dates {
-				p.Questions = append(p.Questions, FormatTimeDisplay(dates[i], "02.01.2006"))
+			sort.Strings(dateOrder)
+			for _, key := range dateOrder {
+				d, _ := time.Parse(dateRead, key)
+				times := dateTimes[key]
+				if len(times) == 0 {
+					p.Questions = append(p.Questions, FormatTimeDisplay(d, timeWriteNoTime))
+					budget--
+					if budget < 0 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					continue
+				}
+				for i := range times {
+					p.Questions = append(p.Questions, FormatTimeDisplay(time.Date(d.Year(), d.Month(), d.Day(), times[i][0], times[i][1], 0, 0, d.Location()), timeWrite))
+					budget--
+					if budget < 0 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+				}
 			}
 			if len(p.Questions) == 0 {
 				rw.WriteHeader(http.StatusBadRequest)
