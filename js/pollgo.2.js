@@ -17,8 +17,7 @@
 // getSelected() must return an array of objects { date: "YYYY-MM-DD", times: ["HH:MM", ...] }.
 // handlers: {
 //   onToggleDay(dateStr),   // the x of a selected day was clicked (removal flow)
-//   onAddDay(dateStr),      // an empty day was clicked (open a date picker)
-//   onAddTime(dateStr),     // a selected day or the "+" was clicked (open a time picker)
+//   onAddTime(dateStr),     // a day or the "+" was clicked (open a time picker)
 //   onRemoveTime(dateStr, timeStr) // the x of a slot was clicked
 // }
 // Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
@@ -131,20 +130,13 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                 b.appendChild(num);
                 if (isSelected) {
                     b.classList.add("pollgo-cal-selected");
-                    if (dateStr === todayStr) {
-                        b.classList.add("pollgo-cal-today");
-                    }
-                    b.addEventListener("click", function() {
-                        if (handlers.onAddTime) { handlers.onAddTime(this.getAttribute("data-date")); }
-                    });
-                } else {
-                    if (dateStr === todayStr) {
-                        b.classList.add("pollgo-cal-today");
-                    }
-                    b.addEventListener("click", function() {
-                        if (handlers.onAddDay) { handlers.onAddDay(this.getAttribute("data-date")); }
-                    });
                 }
+                if (dateStr === todayStr) {
+                    b.classList.add("pollgo-cal-today");
+                }
+                b.addEventListener("click", function() {
+                    if (handlers.onAddTime) { handlers.onAddTime(this.getAttribute("data-date")); }
+                });
                 td.appendChild(b);
 
                 if (isSelected) {

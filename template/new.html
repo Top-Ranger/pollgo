@@ -640,36 +640,18 @@
       renumberList(calendarList);
     }
 
-    let datePicker = document.createElement("input");
-    datePicker.type = "date";
-    datePicker.style.position = "absolute";
-    datePicker.style.opacity = "0";
-    datePicker.style.pointerEvents = "none";
-    datePicker.setAttribute("aria-label", labelDate);
-    document.getElementById("calendar_poll").appendChild(datePicker);
-    datePicker.addEventListener("change", function() {
-      if (this.value) {
-        addCalendarDate(this.value);
-        if (calendarApi) { calendarApi.goTo(this.value); }
-      }
-      this.value = "";
-    });
     function placePickerNearCalendar(picker) {
       let w = document.getElementById("calendar_widget");
-      if (w && w.getBoundingClientRect) {
+      if (!w) { return; }
+      if (w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
+      if (w.getBoundingClientRect) {
         let r = w.getBoundingClientRect();
+        let top = r.bottom + 4;
+        let vh = window.innerHeight || 800;
+        if (top + 180 > vh) { top = Math.max(0, vh - 200); }
         picker.style.position = "fixed";
         picker.style.left = Math.max(0, r.left) + "px";
-        picker.style.top = (r.bottom + 4) + "px";
-      }
-    }
-    function openDatePickerFor(dateStr) {
-      datePicker.value = dateStr;
-      placePickerNearCalendar(datePicker);
-      try {
-        datePicker.showPicker();
-      } catch (e) {
-        datePicker.focus();
+        picker.style.top = top + "px";
       }
     }
 
@@ -716,9 +698,6 @@
             removeCalendarDate(dateStr);
           }
         }
-      },
-      onAddDay: function(dateStr) {
-        openDatePickerFor(dateStr);
       },
       onAddTime: function(dateStr) {
         openTimePickerFor(dateStr);
