@@ -651,29 +651,15 @@
 
     function placePanelNearCalendar(panel) {
       let w = document.getElementById("calendar_widget");
-      if (!w) { return; }
-      if (w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
+      if (w && w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
+      // Center the panel in the viewport purely via CSS (no measuring, so
+      // the first open is identical to every later open); max-width and
+      // max-height in the stylesheet guarantee it always fits.
+      panel.style.position = "fixed";
+      panel.style.left = "50%";
+      panel.style.top = "50%";
+      panel.style.transform = "translate(-50%, -50%)";
       panel.style.display = "block";
-      if (w.getBoundingClientRect) {
-        let r = w.getBoundingClientRect();
-        let ph = panel.offsetHeight || (panel.getBoundingClientRect ? panel.getBoundingClientRect().height : 300);
-        let pw = panel.offsetWidth || (panel.getBoundingClientRect ? panel.getBoundingClientRect().width : 300);
-        let vh = window.innerHeight || 800;
-        let vw = window.innerWidth || 1024;
-        // vertically centered in the viewport, clamped so it always fits
-        let top = Math.max(8, Math.floor((vh - ph) / 2));
-        if (top + ph > vh - 8) {
-          top = Math.max(8, vh - ph - 8);
-        }
-        // horizontally centered on the screen, clamped to the viewport
-        let left = Math.max(8, Math.floor((vw - pw) / 2));
-        if (left + pw > vw - 8) {
-          left = Math.max(8, vw - pw - 8);
-        }
-        panel.style.position = "fixed";
-        panel.style.left = left + "px";
-        panel.style.top = top + "px";
-      }
     }
 
     let timePanel = document.createElement("div");
