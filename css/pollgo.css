@@ -340,12 +340,12 @@ pre {
 .pollgo-time-cols {
     display: flex;
     gap: 0.3rem;
-    max-height: 40vh;
+    max-height: 30vh;
 }
 
 .pollgo-time-col {
     overflow-y: auto;
-    max-height: 40vh;
+    max-height: 30vh;
     width: 4rem;
     border: 1px solid #BBBBBB;
     border-radius: 0.2rem;
@@ -371,9 +371,15 @@ pre {
     font-weight: bold;
 }
 
-.pollgo-time-confirm {
+.pollgo-time-actions {
+    display: flex;
+    gap: 0.3rem;
     margin-top: 0.4rem;
-    width: 100%;
+}
+
+.pollgo-time-confirm,
+.pollgo-time-confirm-date {
+    flex: 1;
     font: inherit;
     cursor: pointer;
     padding: 0.3rem 0.5rem;

@@ -473,6 +473,7 @@
     let labelRemove = {{.Translation.Remove}};
     let labelTime = {{.Translation.Time}};
     let labelAddTime = {{.Translation.AddTime}};
+    let labelAddDate = {{.Translation.AddDate}};
     let msgInvalidRange = {{.Translation.InvalidDateRange}};
     let msgDeleteDate = {{.Translation.DeleteDateConfirm}};
 
@@ -644,11 +645,18 @@
       let w = document.getElementById("calendar_widget");
       if (!w) { return; }
       if (w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
+      panel.style.display = "block";
       if (w.getBoundingClientRect) {
         let r = w.getBoundingClientRect();
-        let top = r.bottom + 4;
+        let ph = panel.offsetHeight || (panel.getBoundingClientRect ? panel.getBoundingClientRect().height : 300);
         let vh = window.innerHeight || 800;
-        if (top + 260 > vh) { top = Math.max(0, vh - 280); }
+        let top = r.bottom + 4;
+        if (top + ph > vh - 8) {
+          top = r.top - ph - 4; // not enough space below -> place above the calendar
+        }
+        if (top < 0) {
+          top = Math.max(0, vh - ph - 8);
+        }
         panel.style.position = "fixed";
         panel.style.left = Math.max(0, r.left) + "px";
         panel.style.top = top + "px";
@@ -712,6 +720,18 @@
       cols.appendChild(hourCol);
       cols.appendChild(minCol);
       timePanel.appendChild(cols);
+      let actions = document.createElement("div");
+      actions.className = "pollgo-time-actions";
+      let dateBtn = document.createElement("button");
+      dateBtn.type = "button";
+      dateBtn.className = "pollgo-time-confirm-date";
+      dateBtn.textContent = labelAddDate;
+      dateBtn.addEventListener("click", function() {
+        if (timePanelDate) {
+          addCalendarDate(timePanelDate);
+        }
+        closeTimePanel();
+      });
       let confirmBtn = document.createElement("button");
       confirmBtn.type = "button";
       confirmBtn.className = "pollgo-time-confirm";
@@ -728,14 +748,15 @@
         }
         closeTimePanel();
       });
-      timePanel.appendChild(confirmBtn);
+      actions.appendChild(dateBtn);
+      actions.appendChild(confirmBtn);
+      timePanel.appendChild(actions);
     }
 
     function openTimePickerFor(dateStr) {
       timePanelDate = dateStr;
       buildTimePanel();
       placePanelNearCalendar(timePanel);
-      timePanel.style.display = "block";
     }
 
     document.addEventListener("click", function(e) {
