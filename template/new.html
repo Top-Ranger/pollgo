@@ -61,7 +61,7 @@
         <div id="normal_answers" data-count="normal_number_answer">
           <div class="pollgo-row">
             <input type="text" data-prefix="normalanswer" id="normalanswer1" name="normalanswer1" placeholder="{{.Translation.Question}}" aria-label="{{.Translation.Question}}" maxlength="500">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
         </div>
         <div class="pollgo-add-row">
@@ -78,13 +78,13 @@
             <input type="text" data-prefix="normalansweroption" id="normalansweroption1" name="normalansweroption1" placeholder="{{.Translation.AnswerOption}}" aria-label="{{.Translation.AnswerOption}}" maxlength="500" value="{{.Translation.Yes}}">
             <input type="number" data-prefix="normalanswervalue" id="normalanswervalue1" name="normalanswervalue1" placeholder="{{.Translation.Value}}" aria-label="{{.Translation.Value}}" step="0.01" value="1.00">
             <input type="color" data-prefix="normalanswercolour" data-default="#9A9A9A" id="normalanswercolour1" name="normalanswercolour1" value="#243D00" aria-label="{{.Translation.Colour}}">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
           <div class="pollgo-row pollgo-option-row">
             <input type="text" data-prefix="normalansweroption" id="normalansweroption2" name="normalansweroption2" placeholder="{{.Translation.AnswerOption}}" aria-label="{{.Translation.AnswerOption}}" maxlength="500" value="{{.Translation.No}}">
             <input type="number" data-prefix="normalanswervalue" id="normalanswervalue2" name="normalanswervalue2" placeholder="{{.Translation.Value}}" aria-label="{{.Translation.Value}}" step="0.01" value="0.00">
             <input type="color" data-prefix="normalanswercolour" data-default="#9A9A9A" id="normalanswercolour2" name="normalanswercolour2" value="#E3C2D4" aria-label="{{.Translation.Colour}}">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
         </div>
         <div class="pollgo-add-row">
@@ -153,7 +153,7 @@
         <div id="date_times" data-count="date_timeanswer">
           <div class="pollgo-row">
             <input type="time" data-prefix="time" id="time1" name="time1" aria-label="{{.Translation.Time}}">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
         </div>
         <div class="pollgo-add-row">
@@ -200,11 +200,11 @@
         <div id="opinion_items" data-count="opinion_number_opinionitem">
           <div class="pollgo-row">
             <input type="text" data-prefix="opinionitem" id="opinionitem1" name="opinionitem1" placeholder="{{.Translation.OpinionItem}}" aria-label="{{.Translation.OpinionItem}}" maxlength="500">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
           <div class="pollgo-row">
             <input type="text" data-prefix="opinionitem" id="opinionitem2" name="opinionitem2" placeholder="{{.Translation.OpinionItem}}" aria-label="{{.Translation.OpinionItem}}" maxlength="500">
-            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
           </div>
         </div>
         <div class="pollgo-add-row">

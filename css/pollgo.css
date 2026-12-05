@@ -149,6 +149,7 @@ pre {
 
 .pollgo-panel {
     padding: 0.5rem 1rem;
+    margin: 0.75rem 0;
 }
 
 .pollgo-type-grid {
@@ -181,8 +182,9 @@ pre {
 }
 
 .pollgo-type-card input:checked + span {
-    background-color: var(--primary-colour);
-    color: var(--text-light);
+    background-color: var(--primary-colour-light);
+    color: var(--contra-dark);
+    border-color: var(--contra-dark);
 }
 
 .pollgo-type-card input:focus-visible + span {
@@ -238,35 +240,6 @@ legend {
     background: none;
 }
 
-button.pollgo-add,
-button.pollgo-remove,
-button.pollgo-submit {
-    border: 1px solid var(--contra-dark);
-    border-radius: 0.3rem;
-    background-color: #FFFFFF;
-    color: var(--contra-dark);
-    padding: 0.2rem 0.6rem;
-    cursor: pointer;
-    font-family: inherit;
-}
-
-button.pollgo-add:hover,
-button.pollgo-remove:hover {
-    background-color: var(--primary-colour-light);
-}
-
-button.pollgo-remove {
-    color: #A00000;
-    font-weight: bold;
-    padding: 0.2rem 0.45rem;
-}
-
-button.pollgo-submit {
-    background-color: var(--primary-colour);
-    color: var(--text-light);
-    padding: 0.3rem 0.9rem;
-}
-
 .pollgo-add-row {
     display: flex;
     flex-wrap: wrap;
@@ -277,16 +250,6 @@ button.pollgo-submit {
 
 .pollgo-count {
     width: 4.5rem;
-}
-
-button.pollgo-submit:hover:not(:disabled) {
-    background-color: var(--contra-light);
-}
-
-button.pollgo-submit:disabled {
-    background-color: #9A9A9A;
-    border-color: #9A9A9A;
-    cursor: not-allowed;
 }
 
 .pollgo-chips {
@@ -319,8 +282,9 @@ button.pollgo-submit:disabled {
 }
 
 .pollgo-chip input:checked + span {
-    background-color: var(--primary-colour);
-    color: var(--text-light);
+    background-color: var(--primary-colour-light);
+    color: var(--contra-dark);
+    border-color: var(--contra-dark);
 }
 
 .pollgo-chip input:focus-visible + span {
