@@ -33,6 +33,8 @@
     "InvalidDateRange": "Anfangsdatum muss vor oder gleich dem Enddatum liegen",
     "DeleteDateConfirm": "Dieses Datum inklusive aller Uhrzeiten l\u00f6schen?",
     "DateAlreadyAdded": "Dieses Datum ist bereits hinzugef\u00fcgt",
+    "ExpertOptions": "Expertenoptionen",
+    "BulkInsert": "Masseneingabe (Experte)",
     "Question": "Frage",
     "AnswerOption": "Antwortoption",
     "Value": "Wert",

@@ -155,7 +155,23 @@ pre {
 .pollgo-type-grid {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 1.5rem;
+}
+
+.pollgo-type-grid details summary {
+    cursor: pointer;
+}
+
+.pollgo-bulk > summary {
+    cursor: pointer;
+    font-weight: bold;
+    margin: 0.4rem 0;
+}
+
+.pollgo-dateslist > summary {
+    cursor: pointer;
+    margin: 0.4rem 0;
 }
 
 .pollgo-description {

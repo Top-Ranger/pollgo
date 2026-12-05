@@ -39,10 +39,13 @@
     <p>{{.Translation.SelectPollKind}}:</p>
     <div class="pollgo-type-grid">
       <label><input type="radio" id="select_normal" name="select" value="normal"> {{.Translation.NormalPoll}}</label>
-      <label><input type="radio" id="select_date" name="select" value="date"> {{.Translation.AppointmentPoll}}</label>
-      <label><input type="radio" id="select_opinion" name="select" value="opinion"> {{.Translation.OpinionPoll}}</label>
       <label><input type="radio" id="select_calendar" name="select" value="calendar"> {{.Translation.CalendarPoll}}</label>
-      <label><input type="radio" id="select_config" name="select" value="config"> {{.Translation.LoadConfiguration}}</label>
+      <label><input type="radio" id="select_opinion" name="select" value="opinion"> {{.Translation.OpinionPoll}}</label>
+      <details class="pollgo-expert">
+        <summary>{{.Translation.ExpertOptions}}</summary>
+        <label><input type="radio" id="select_date" name="select" value="date"> {{.Translation.AppointmentPoll}}</label>
+        <label><input type="radio" id="select_config" name="select" value="config"> {{.Translation.LoadConfiguration}}</label>
+      </details>
     </div>
   </div>
 
@@ -255,26 +258,31 @@
           <input type="date" id="cal_single">
           <button type="button" id="cal_single_add">+ {{.Translation.AddDate}}</button>
         </p>
-        <hr>
-        <p class="pollgo-dates">
-          <label for="cal_start">{{.Translation.StartDate}}:</label>
-          <input type="date" id="cal_start">
-          <label for="cal_end">{{.Translation.EndDate}}:</label>
-          <input type="date" id="cal_end">
-          <label for="cal_bulk_time">{{.Translation.Time}}:</label>
-          <input type="time" id="cal_bulk_time">
-          <button type="button" id="cal_bulk_add">+ {{.Translation.AddDateRange}}</button>
-        </p>
-        <div class="pollgo-chips">
-          <label><input type="checkbox" id="cal_mo" name="cal_mo"> {{.Translation.WeekdayMonday}}</label>
-          <label><input type="checkbox" id="cal_tu" name="cal_tu"> {{.Translation.WeekdayTuesday}}</label>
-          <label><input type="checkbox" id="cal_we" name="cal_we"> {{.Translation.WeekdayWednesday}}</label>
-          <label><input type="checkbox" id="cal_th" name="cal_th"> {{.Translation.WeekdayThursday}}</label>
-          <label><input type="checkbox" id="cal_fr" name="cal_fr"> {{.Translation.WeekdayFriday}}</label>
-          <label><input type="checkbox" id="cal_sa" name="cal_sa"> {{.Translation.WeekdaySaturday}}</label>
-          <label><input type="checkbox" id="cal_su" name="cal_su"> {{.Translation.WeekdaySunday}}</label>
-        </div>
-        <div id="calendar_dates" data-count="calendar_number_date" data-allow-empty="true" data-calendar="true"></div>
+        <details class="pollgo-bulk">
+          <summary>{{.Translation.BulkInsert}}</summary>
+          <p class="pollgo-dates">
+            <label for="cal_start">{{.Translation.StartDate}}:</label>
+            <input type="date" id="cal_start">
+            <label for="cal_end">{{.Translation.EndDate}}:</label>
+            <input type="date" id="cal_end">
+            <label for="cal_bulk_time">{{.Translation.Time}}:</label>
+            <input type="time" id="cal_bulk_time">
+            <button type="button" id="cal_bulk_add">+ {{.Translation.AddDateRange}}</button>
+          </p>
+          <div class="pollgo-chips">
+            <label><input type="checkbox" id="cal_mo" name="cal_mo"> {{.Translation.WeekdayMonday}}</label>
+            <label><input type="checkbox" id="cal_tu" name="cal_tu"> {{.Translation.WeekdayTuesday}}</label>
+            <label><input type="checkbox" id="cal_we" name="cal_we"> {{.Translation.WeekdayWednesday}}</label>
+            <label><input type="checkbox" id="cal_th" name="cal_th"> {{.Translation.WeekdayThursday}}</label>
+            <label><input type="checkbox" id="cal_fr" name="cal_fr"> {{.Translation.WeekdayFriday}}</label>
+            <label><input type="checkbox" id="cal_sa" name="cal_sa"> {{.Translation.WeekdaySaturday}}</label>
+            <label><input type="checkbox" id="cal_su" name="cal_su"> {{.Translation.WeekdaySunday}}</label>
+          </div>
+        </details>
+        <details class="pollgo-dateslist">
+          <summary>{{.Translation.Dates}}</summary>
+          <div id="calendar_dates" data-count="calendar_number_date" data-allow-empty="true" data-calendar="true"></div>
+        </details>
       </fieldset>
 
       {{if .HasPassword}}
