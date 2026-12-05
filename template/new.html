@@ -37,10 +37,10 @@
   <div class="even pollgo-panel">
     <p>{{.Translation.SelectPollKind}}:</p>
     <div class="pollgo-type-grid">
-      <label class="pollgo-type-card"><input type="radio" id="select_normal" name="select" value="normal"><span>{{.Translation.NormalPoll}}</span></label>
-      <label class="pollgo-type-card"><input type="radio" id="select_date" name="select" value="date"><span>{{.Translation.AppointmentPoll}}</span></label>
-      <label class="pollgo-type-card"><input type="radio" id="select_opinion" name="select" value="opinion"><span>{{.Translation.OpinionPoll}}</span></label>
-      <label class="pollgo-type-card"><input type="radio" id="select_config" name="select" value="config"><span>{{.Translation.LoadConfiguration}}</span></label>
+      <label><input type="radio" id="select_normal" name="select" value="normal"> {{.Translation.NormalPoll}}</label>
+      <label><input type="radio" id="select_date" name="select" value="date"> {{.Translation.AppointmentPoll}}</label>
+      <label><input type="radio" id="select_opinion" name="select" value="opinion"> {{.Translation.OpinionPoll}}</label>
+      <label><input type="radio" id="select_config" name="select" value="config"> {{.Translation.LoadConfiguration}}</label>
     </div>
   </div>
 
@@ -138,13 +138,13 @@
       <fieldset>
         <legend>{{.Translation.Weekdays}}</legend>
         <div class="pollgo-chips">
-          <label class="pollgo-chip"><input type="checkbox" id="mo" name="mo"><span>{{.Translation.WeekdayMonday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="tu" name="tu"><span>{{.Translation.WeekdayTuesday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="we" name="we"><span>{{.Translation.WeekdayWednesday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="th" name="th"><span>{{.Translation.WeekdayThursday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="fr" name="fr"><span>{{.Translation.WeekdayFriday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="sa" name="sa"><span>{{.Translation.WeekdaySaturday}}</span></label>
-          <label class="pollgo-chip"><input type="checkbox" id="su" name="su"><span>{{.Translation.WeekdaySunday}}</span></label>
+          <label><input type="checkbox" id="mo" name="mo"> {{.Translation.WeekdayMonday}}</label>
+          <label><input type="checkbox" id="tu" name="tu"> {{.Translation.WeekdayTuesday}}</label>
+          <label><input type="checkbox" id="we" name="we"> {{.Translation.WeekdayWednesday}}</label>
+          <label><input type="checkbox" id="th" name="th"> {{.Translation.WeekdayThursday}}</label>
+          <label><input type="checkbox" id="fr" name="fr"> {{.Translation.WeekdayFriday}}</label>
+          <label><input type="checkbox" id="sa" name="sa"> {{.Translation.WeekdaySaturday}}</label>
+          <label><input type="checkbox" id="su" name="su"> {{.Translation.WeekdaySunday}}</label>
         </div>
       </fieldset>
 
