@@ -228,16 +228,15 @@
       <form id="delete_poll" method="POST">
         <input type="hidden" name="delete" value="true">
         {{if .HasPassword}}
-          <table style="border: none;">
-            <tr style="border: none; background-color: inherit;">
-              <td style="border: none;"><label for="user">{{.Translation.Username}}: </label></td>
-              <td style="border: none;"><input type="text" id="user" name="user" maxlength="500" required></td>
-            </tr>
-            <tr style="border: none; background-color: inherit;">
-             <td style="border: none;"><label for="pw">{{.Translation.Password}}: </label></td>
-             <td style="border: none;"><input type="password" id="pw" name="pw" maxlength="500" required></td>
-            </tr>
-          </table>
+        <fieldset>
+          <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
+          <div class="pollgo-credentials">
+            <label for="user">{{.Translation.Username}}:</label>
+            <input type="text" id="user" name="user" maxlength="500" required>
+            <label for="pw">{{.Translation.Password}}:</label>
+            <input type="password" id="pw" name="pw" maxlength="500" required>
+          </div>
+        </fieldset>
         <p id="message"></p>
         {{end}}
         <p><button form="no_form" onclick="submitDelete();">{{.Translation.DeletePoll}}</button></p>
