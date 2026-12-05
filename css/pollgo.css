@@ -159,6 +159,14 @@ pre {
     gap: 0.25rem 1.5rem;
 }
 
+.pollgo-type-grid details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+}
+
 .pollgo-type-grid details summary {
     cursor: pointer;
 }
