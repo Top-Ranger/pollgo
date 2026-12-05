@@ -34,410 +34,341 @@
 
   <h1>{{.Translation.NewPoll}} - {{.Key}}</h1>
 
-  <div class="even">
+  <div class="even pollgo-panel">
     <p>{{.Translation.SelectPollKind}}:</p>
-    <p><input type="radio" id="select_normal" name="select" value="normal" onchange="if(this.checked){document.getElementById('normal_poll').removeAttribute('hidden');document.getElementById('date_poll').hidden=true;document.getElementById('config_poll').hidden=true;document.getElementById('opinion_poll').hidden=true;}"><label for="select_normal">{{.Translation.NormalPoll}}</label></p>
-    <p><input type="radio" id="select_date" name="select" value="date" onchange="if(this.checked){document.getElementById('date_poll').removeAttribute('hidden');document.getElementById('normal_poll').hidden=true;document.getElementById('config_poll').hidden=true;document.getElementById('opinion_poll').hidden=true;}"><label for="select_date">{{.Translation.AppointmentPoll}}</label></p>
-    <p><input type="radio" id="select_opinion" name="select" value="opinion" onchange="if(this.checked){document.getElementById('opinion_poll').removeAttribute('hidden');document.getElementById('normal_poll').hidden=true;document.getElementById('date_poll').hidden=true;document.getElementById('config_poll').hidden=true;}"><label for="select_opinion">{{.Translation.OpinionPoll}}</label></p>
-    <p><input type="radio" id="select_config" name="select" value="config" onchange="if(this.checked){document.getElementById('config_poll').removeAttribute('hidden');document.getElementById('normal_poll').hidden=true;document.getElementById('date_poll').hidden=true;document.getElementById('opinion_poll').hidden=true;}"><label for="select_config">{{.Translation.LoadConfiguration}}</label></p>
+    <div class="pollgo-type-grid">
+      <label class="pollgo-type-card"><input type="radio" id="select_normal" name="select" value="normal"><span>{{.Translation.NormalPoll}}</span></label>
+      <label class="pollgo-type-card"><input type="radio" id="select_date" name="select" value="date"><span>{{.Translation.AppointmentPoll}}</span></label>
+      <label class="pollgo-type-card"><input type="radio" id="select_opinion" name="select" value="opinion"><span>{{.Translation.OpinionPoll}}</span></label>
+      <label class="pollgo-type-card"><input type="radio" id="select_config" name="select" value="config"><span>{{.Translation.LoadConfiguration}}</span></label>
+    </div>
   </div>
 
-  <script>
-    document.getElementById("select_normal").checked = false;
-    document.getElementById("select_date").checked = false;
-    document.getElementById("select_opinion").checked = false;
-    document.getElementById("select_config").checked = false;
-  </script>
-  
-  <script>
-    var normalanswer = 1
-
-    function addOption() {
-      normalanswer++
-      let target = document.getElementById("normal_answers");
-      let l = document.createElement("LABEL");
-      l.setAttribute("for", "normalanswer"+normalanswer);
-      l.innerText = "{{.Translation.Question}}" + ": ";
-      
-      let i = document.createElement("INPUT");
-      i.setAttribute("type", "text");
-      i.setAttribute("id", "normalanswer"+normalanswer);
-      i.setAttribute("name", "normalanswer"+normalanswer);
-      i.setAttribute("placeholder", "{{.Translation.Question}}")
-      i.setAttribute("maxlength", 500);
-
-      let b = document.createElement("BR");
-
-      target.appendChild(l);
-      target.appendChild(i);
-      target.appendChild(b);
-
-      document.getElementById("normal_number_answer").value = normalanswer
-    }
-
-    var normalansweroption = 2
-
-    function addAnswer() {
-      normalansweroption++
-      let target = document.getElementById("normal_answer_options");
-      let l = document.createElement("LABEL");
-      l.setAttribute("for", "normalanswer"+normalansweroption);
-      l.innerText = "{{.Translation.AnswerOption}}" + ": ";
-      
-      let i = document.createElement("INPUT");
-      i.setAttribute("type", "text");
-      i.setAttribute("id", "normalansweroption"+normalansweroption);
-      i.setAttribute("name", "normalansweroption"+normalansweroption);
-      i.setAttribute("placeholder", "{{.Translation.AnswerOption}}")
-      i.setAttribute("maxlength", 500);
-
-      let n = document.createElement("INPUT");
-      n.setAttribute("type", "number");
-      n.setAttribute("id", "normalanswervalue"+normalansweroption);
-      n.setAttribute("name", "normalanswervalue"+normalansweroption);
-      n.setAttribute("placeholder", "{{.Translation.Value}}")
-      n.setAttribute("step", "0.01")
-
-      let c = document.createElement("INPUT");
-      c.setAttribute("type", "color");
-      c.setAttribute("id", "normalanswercolour"+normalansweroption);
-      c.setAttribute("name", "normalanswercolour"+normalansweroption);
-      c.setAttribute("value", "#9A9A9A")
-      c.setAttribute("placeholder", "{{.Translation.Colour}}")
-
-      let b = document.createElement("BR");
-
-      target.appendChild(l);
-      target.appendChild(i);
-      target.appendChild(n);
-      target.appendChild(c);
-      target.appendChild(b);
-
-      document.getElementById("normal_number_answeroption").value = normalansweroption
-    }
-
-    {{if .HasPassword}}
-    function normalSubmit() {
-      document.getElementById("normal_message").textContent = {{.Translation.PleaseWait}}
-      let form = new FormData();
-      form.append("user", document.getElementById("normal_user").value);
-      form.append("pw", document.getElementById("normal_pw").value);
-      let xhr = new XMLHttpRequest();
-      xhr.timeout = 10000;
-      xhr.open("Put", window.location, true);
-      
-      xhr.onload = function() {
-        if (xhr.status == 202) { 
-          document.getElementById("new_normal").submit();
-        } else if (xhr.status == 403) {
-          document.getElementById("normal_message").textContent = {{.Translation.AuthentificationFailure}};
-        } else {
-          document.getElementById("normal_message").textContent = xhr.responseText;
-        }
-      };
-
-      xhr.onerror = function() {
-        document.getElementById("normal_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.ontimeout = function() {
-        document.getElementById("normal_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.send(form);
-    }
-    {{else}}
-    function normalSubmit() {
-      document.getElementById("new_normal").submit();
-    }
-    {{end}}
-  </script>
-
-  <div class="odd" id="normal_poll" hidden>
+  <div class="odd pollgo-panel" id="normal_poll" hidden>
     <h2>{{.Translation.NormalPoll}}</h2>
     <form id="new_normal" method="POST">
       <input type="hidden" name="type" value="normal">
       <input id="normal_number_answer" type="hidden" name="normalanswer" value="1">
       <input id="normal_number_answeroption" type="hidden" name="normalansweroption" value="2">
-      <textarea id="textarea_normal" name="description" rows="5" form="new_normal" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea> <br> <hr>
-      <div id="normal_answers">
-        <label for="normalanswer1">{{.Translation.Question}}: </label><input type="text" id="normalanswer1" name="normalanswer1" placeholder="{{.Translation.Question}}" maxlength="500"> <br>
-      </div>
-      <p><button form="no_form" onclick="addOption();">{{.Translation.AddOption}}</button></p> <hr>
-      <div id="normal_answer_options">
-        <label for="normalansweroption1">{{.Translation.AnswerOption}}: </label><input type="text" id="normalansweroption1" name="normalansweroption1" maxlength="500" placeholder="{{.Translation.AnswerOption}}" value="{{.Translation.Yes}}"><input type="number" id="normalanswervalue1" name="normalanswervalue1" placeholder="{{.Translation.Value}}" step="0.01" value="1.00"><input type="color" id="normalanswercolour1" name="normalanswercolour1" placeholder="{{.Translation.Colour}}" value="#243D00"> <br>
-        <label for="normalansweroption2">{{.Translation.AnswerOption}}: </label><input type="text" id="normalansweroption2" name="normalansweroption2" maxlength="500" placeholder="{{.Translation.AnswerOption}}" value="{{.Translation.No}}"><input type="number" id="normalanswervalue2" name="normalanswervalue2" placeholder="{{.Translation.Value}}" step="0.01" value="0.00"><input type="color" id="normalanswercolour2" name="normalanswercolour2" placeholder="{{.Translation.Colour}}" value="#E3C2D4"> <br>
-      </div>
-      <p><button form="no_form" onclick="addAnswer();">{{.Translation.AddOption}}</button></p> <hr>
+
+      <fieldset>
+        <legend>{{.Translation.Description}}</legend>
+        <textarea class="pollgo-description" id="textarea_normal" name="description" rows="5" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.Question}}</legend>
+        <div id="normal_answers" data-count="normal_number_answer">
+          <div class="pollgo-row">
+            <input type="text" data-prefix="normalanswer" id="normalanswer1" name="normalanswer1" placeholder="{{.Translation.Question}}" aria-label="{{.Translation.Question}}" maxlength="500">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+        </div>
+        <button type="button" class="pollgo-add" data-list="normal_answers">+ {{.Translation.AddOption}}</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.AnswerOption}}</legend>
+        <div id="normal_answer_options" data-count="normal_number_answeroption">
+          <div class="pollgo-row pollgo-option-row">
+            <input type="text" data-prefix="normalansweroption" id="normalansweroption1" name="normalansweroption1" placeholder="{{.Translation.AnswerOption}}" aria-label="{{.Translation.AnswerOption}}" maxlength="500" value="{{.Translation.Yes}}">
+            <input type="number" data-prefix="normalanswervalue" id="normalanswervalue1" name="normalanswervalue1" placeholder="{{.Translation.Value}}" aria-label="{{.Translation.Value}}" step="0.01" value="1.00">
+            <input type="color" data-prefix="normalanswercolour" data-default="#9A9A9A" id="normalanswercolour1" name="normalanswercolour1" value="#243D00" aria-label="{{.Translation.Colour}}">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+          <div class="pollgo-row pollgo-option-row">
+            <input type="text" data-prefix="normalansweroption" id="normalansweroption2" name="normalansweroption2" placeholder="{{.Translation.AnswerOption}}" aria-label="{{.Translation.AnswerOption}}" maxlength="500" value="{{.Translation.No}}">
+            <input type="number" data-prefix="normalanswervalue" id="normalanswervalue2" name="normalanswervalue2" placeholder="{{.Translation.Value}}" aria-label="{{.Translation.Value}}" step="0.01" value="0.00">
+            <input type="color" data-prefix="normalanswercolour" data-default="#9A9A9A" id="normalanswercolour2" name="normalanswercolour2" value="#E3C2D4" aria-label="{{.Translation.Colour}}">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+        </div>
+        <button type="button" class="pollgo-add" data-list="normal_answer_options">+ {{.Translation.AddOption}}</button>
+      </fieldset>
+
       {{if .HasPassword}}
-      <table style="border: none;">
-        <tr style="border: none; background-color: inherit;">
-          <td style="border: none;"><label for="normal_user">{{.Translation.Username}}: </label></td>
-          <td style="border: none;"><input type="text" id="normal_user" name="user" maxlength="500" required></td>
-        </tr>
-        <tr style="border: none; background-color: inherit;">
-         <td style="border: none;"><label for="normal_pw">{{.Translation.Password}}: </label></td>
-         <td style="border: none;"><input type="password" id="normal_pw" name="pw" maxlength="500" required></td>
-        </tr>
-      </table>
+      <fieldset>
+        <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
+        <div class="pollgo-credentials">
+          <label for="normal_user">{{.Translation.Username}}:</label>
+          <input type="text" id="normal_user" name="user" maxlength="500" required>
+          <label for="normal_pw">{{.Translation.Password}}:</label>
+          <input type="password" id="normal_pw" name="pw" maxlength="500" required>
+        </div>
+      </fieldset>
       {{end}}
-      <input type="checkbox" id="dsgvo_normal" name="dsgvo" onclick="document.getElementById('normal_submit').disabled = !this.checked" required><label for=dsgvo_normal>{{.Translation.AcceptPrivacyPolicy}}</label> <br>
-      <p id="normal_message"></p>
-      <p><button id="normal_submit" form="no_form" onclick="normalSubmit();" disabled>{{$.Translation.CreatePoll}}</button></p>
+
+      <div class="pollgo-submit-area">
+        <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_normal" name="dsgvo" required data-dsgvo-for="normal_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
+        <p id="normal_message" class="pollgo-message" role="status"></p>
+        <button type="button" id="normal_submit" class="pollgo-submit" data-form="new_normal" data-message="normal_message"{{if .HasPassword}} data-auth="normal_user,normal_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
+      </div>
     </form>
   </div>
 
-  <script>
-    var timeanswer = 1
-
-    function addTime() {
-      timeanswer++
-      let target = document.getElementById("date_times");
-      let l = document.createElement("LABEL");
-      l.setAttribute("for", "time"+timeanswer);
-      l.innerText = "{{.Translation.Time}}" + ": ";
-      
-      let i = document.createElement("INPUT");
-      i.setAttribute("type", "time");
-      i.setAttribute("id", "time"+timeanswer);
-      i.setAttribute("name", "time"+timeanswer);
-
-      let b = document.createElement("BR");
-
-      target.appendChild(l);
-      target.appendChild(i);
-      target.appendChild(b);
-
-      document.getElementById("date_timeanswer").value = timeanswer
-    }
-
-    {{if .HasPassword}}
-    function dateSubmit() {
-      document.getElementById("date_message").textContent = {{.Translation.PleaseWait}}
-      let form = new FormData();
-      form.append("user", document.getElementById("date_user").value);
-      form.append("pw", document.getElementById("date_pw").value);
-      let xhr = new XMLHttpRequest();
-      xhr.timeout = 10000;
-      xhr.open("Put", window.location, true);
-      
-      xhr.onload = function() {
-        if (xhr.status == 202) { 
-          document.getElementById("new_date").submit();
-        } else if (xhr.status == 403) {
-          document.getElementById("date_message").textContent = {{.Translation.AuthentificationFailure}};
-        } else {
-          document.getElementById("date_message").textContent = xhr.responseText;
-        }
-      };
-
-      xhr.onerror = function() {
-        document.getElementById("date_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.ontimeout = function() {
-        document.getElementById("date_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.send(form);
-    }
-    {{else}}
-    function dateSubmit() {
-      document.getElementById("new_date").submit();
-    }
-    {{end}}
-  </script>
-
-  <div class="odd" id="date_poll" hidden>
+  <div class="odd pollgo-panel" id="date_poll" hidden>
     <h2>{{.Translation.AppointmentPoll}}</h2>
     <form id="new_date" method="POST">
       <input type="hidden" name="type" value="date">
       <input id="date_timeanswer" type="hidden" name="timeanswer" value="1">
-      <textarea id="textarea_date" name="description" rows="5" form="new_date" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea> <br> <hr>
-      <label for="start">{{.Translation.StartDate}}:</label> <input type="date" id="start" name="start" required> <br>
-      <label for="end">{{.Translation.EndDate}}:</label> <input type="date" id="end" name="end" required> <br> <hr>
-      <input type="checkbox" id="mo" name="mo"><label for="mo">{{.Translation.WeekdayMonday}}</label> <br>
-      <input type="checkbox" id="tu" name="tu"><label for="tu">{{.Translation.WeekdayTuesday}}</label> <br>
-      <input type="checkbox" id="we" name="we"><label for="we">{{.Translation.WeekdayWednesday}}</label> <br>
-      <input type="checkbox" id="th" name="th"><label for="th">{{.Translation.WeekdayThursday}}</label> <br>
-      <input type="checkbox" id="fr" name="fr"><label for="fr">{{.Translation.WeekdayFriday}}</label> <br>
-      <input type="checkbox" id="sa" name="sa"><label for="sa">{{.Translation.WeekdaySaturday}}</label> <br>
-      <input type="checkbox" id="su" name="su"><label for="su">{{.Translation.WeekdaySunday}}</label> <br> <hr>
-      <div id="date_times">
-        <label for="time1">{{.Translation.Time}}: </label><input type="time" id="time1" name="time1"> <br>
-      </div>
-      <p><button form="no_form" onclick="addTime();">{{.Translation.AddTime}}</button></p>
-      <input type="checkbox" id="notime" name="notime"><label for="notime">{{.Translation.NoTime}}</label> <br> <hr>
+
+      <fieldset>
+        <legend>{{.Translation.Description}}</legend>
+        <textarea class="pollgo-description" id="textarea_date" name="description" rows="5" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.StartDate}} / {{.Translation.EndDate}}</legend>
+        <div class="pollgo-dates">
+          <label for="start">{{.Translation.StartDate}}:</label>
+          <input type="date" id="start" name="start" required>
+          <label for="end">{{.Translation.EndDate}}:</label>
+          <input type="date" id="end" name="end" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.Weekdays}}</legend>
+        <div class="pollgo-chips">
+          <label class="pollgo-chip"><input type="checkbox" id="mo" name="mo"><span>{{.Translation.WeekdayMonday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="tu" name="tu"><span>{{.Translation.WeekdayTuesday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="we" name="we"><span>{{.Translation.WeekdayWednesday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="th" name="th"><span>{{.Translation.WeekdayThursday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="fr" name="fr"><span>{{.Translation.WeekdayFriday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="sa" name="sa"><span>{{.Translation.WeekdaySaturday}}</span></label>
+          <label class="pollgo-chip"><input type="checkbox" id="su" name="su"><span>{{.Translation.WeekdaySunday}}</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.Time}}</legend>
+        <div id="date_times" data-count="date_timeanswer">
+          <div class="pollgo-row">
+            <input type="time" data-prefix="time" id="time1" name="time1" aria-label="{{.Translation.Time}}">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+        </div>
+        <button type="button" class="pollgo-add" data-list="date_times">+ {{.Translation.AddTime}}</button>
+        <p><label class="pollgo-notime"><input type="checkbox" id="notime" name="notime"> <span>{{.Translation.NoTime}}</span></label></p>
+      </fieldset>
+
       {{if .HasPassword}}
-      <table style="border: none;">
-        <tr style="border: none; background-color: inherit;">
-          <td style="border: none;"><label for="date_user">{{.Translation.Username}}: </label></td>
-          <td style="border: none;"><input type="text" id="date_user" name="user" maxlength="500" required></td>
-        </tr>
-        <tr style="border: none; background-color: inherit;">
-         <td style="border: none;"><label for="date_pw">{{.Translation.Password}}: </label></td>
-         <td style="border: none;"><input type="password" id="date_pw" name="pw" maxlength="500" required></td>
-        </tr>
-      </table>
+      <fieldset>
+        <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
+        <div class="pollgo-credentials">
+          <label for="date_user">{{.Translation.Username}}:</label>
+          <input type="text" id="date_user" name="user" maxlength="500" required>
+          <label for="date_pw">{{.Translation.Password}}:</label>
+          <input type="password" id="date_pw" name="pw" maxlength="500" required>
+        </div>
+      </fieldset>
       {{end}}
-      <input type="checkbox" id="dsgvo_date" name="dsgvo" onclick="document.getElementById('date_submit').disabled = !this.checked" required><label for=dsgvo_date>{{.Translation.AcceptPrivacyPolicy}}</label> <br>
-      <p id="date_message"></p>
-      <p><button id="date_submit" form="no_form" onclick="dateSubmit();" disabled>{{$.Translation.CreatePoll}}</button></p>
+
+      <div class="pollgo-submit-area">
+        <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_date" name="dsgvo" required data-dsgvo-for="date_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
+        <p id="date_message" class="pollgo-message" role="status"></p>
+        <button type="button" id="date_submit" class="pollgo-submit" data-form="new_date" data-message="date_message"{{if .HasPassword}} data-auth="date_user,date_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
+      </div>
     </form>
   </div>
 
-  <script>
-  var opinionitem = 2
-
-  function addOpinionItem() {
-    opinionitem++
-    let target = document.getElementById("opinion_items");
-    let l = document.createElement("LABEL");
-    l.setAttribute("for", "opinionitem"+opinionitem);
-    l.innerText = "{{.Translation.OpinionItem}}" + ": ";
-    
-    let i = document.createElement("INPUT");
-    i.setAttribute("type", "text");
-    i.setAttribute("id", "opinionitem"+opinionitem);
-    i.setAttribute("name", "opinionitem"+opinionitem);
-    i.setAttribute("placeholder", "{{.Translation.OpinionItem}}")
-    i.setAttribute("maxlength", 500);
-
-    let b = document.createElement("BR");
-
-    target.appendChild(l);
-    target.appendChild(i);
-    target.appendChild(b);
-
-    document.getElementById("opinion_number_opinionitem").value = opinionitem
-  }
-
-  {{if .HasPassword}}
-    function opinionSubmit() {
-      document.getElementById("opinion_message").textContent = {{.Translation.PleaseWait}}
-      let form = new FormData();
-      form.append("user", document.getElementById("opinion_user").value);
-      form.append("pw", document.getElementById("opinion_pw").value);
-      let xhr = new XMLHttpRequest();
-      xhr.timeout = 10000;
-      xhr.open("Put", window.location, true);
-      
-      xhr.onload = function() {
-        if (xhr.status == 202) { 
-          document.getElementById("new_opinion").submit();
-        } else if (xhr.status == 403) {
-          document.getElementById("opinion_message").textContent = {{.Translation.AuthentificationFailure}};
-        } else {
-          document.getElementById("opinion_message").textContent = xhr.responseText;
-        }
-      };
-
-      xhr.onerror = function(e) {
-        document.getElementById("opinion_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.ontimeout = function(e) {
-        document.getElementById("opinion_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.send(form);
-    }
-    {{else}}
-    function opinionSubmit() {
-      document.getElementById("new_opinion").submit();
-    }
-    {{end}}
-  </script>
-
-  <div class="odd" id="opinion_poll" hidden>
+  <div class="odd pollgo-panel" id="opinion_poll" hidden>
     <h2>{{.Translation.OpinionPoll}}</h2>
     <form id="new_opinion" method="POST">
       <input type="hidden" name="type" value="opinion">
       <input id="opinion_number_opinionitem" type="hidden" name="opinionitem" value="2">
-      <textarea id="textarea_opinion" name="description" rows="5" form="new_opinion" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea> <br> <hr>
-      <div id="opinion_items">
-        <label for="opinionitem1">{{.Translation.OpinionItem}}: </label><input type="text" id="opinionitem1" name="opinionitem1" maxlength="500" placeholder="{{.Translation.OpinionItem}}"> <br>
-        <label for="opinionitem2">{{.Translation.OpinionItem}}: </label><input type="text" id="opinionitem2" name="opinionitem2" maxlength="500" placeholder="{{.Translation.OpinionItem}}"> <br>
-      </div>
-      <p><button form="no_form" onclick="addOpinionItem();">{{.Translation.AddOpinionItem}}</button></p> <hr>
+
+      <fieldset>
+        <legend>{{.Translation.Description}}</legend>
+        <textarea class="pollgo-description" id="textarea_opinion" name="description" rows="5" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{.Translation.OpinionItem}}</legend>
+        <div id="opinion_items" data-count="opinion_number_opinionitem">
+          <div class="pollgo-row">
+            <input type="text" data-prefix="opinionitem" id="opinionitem1" name="opinionitem1" placeholder="{{.Translation.OpinionItem}}" aria-label="{{.Translation.OpinionItem}}" maxlength="500">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+          <div class="pollgo-row">
+            <input type="text" data-prefix="opinionitem" id="opinionitem2" name="opinionitem2" placeholder="{{.Translation.OpinionItem}}" aria-label="{{.Translation.OpinionItem}}" maxlength="500">
+            <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
+          </div>
+        </div>
+        <button type="button" class="pollgo-add" data-list="opinion_items">+ {{.Translation.AddOpinionItem}}</button>
+      </fieldset>
+
       {{if .HasPassword}}
-      <table style="border: none;">
-        <tr style="border: none; background-color: inherit;">
-          <td style="border: none;"><label for="opinion_user">{{.Translation.Username}}: </label></td>
-          <td style="border: none;"><input type="text" id="opinion_user" name="user" maxlength="500" required></td>
-        </tr>
-        <tr style="border: none; background-color: inherit;">
-         <td style="border: none;"><label for="opinion_pw">{{.Translation.Password}}: </label></td>
-         <td style="border: none;"><input type="password" id="opinion_pw" name="pw" maxlength="500" required></td>
-        </tr>
-      </table>
+      <fieldset>
+        <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
+        <div class="pollgo-credentials">
+          <label for="opinion_user">{{.Translation.Username}}:</label>
+          <input type="text" id="opinion_user" name="user" maxlength="500" required>
+          <label for="opinion_pw">{{.Translation.Password}}:</label>
+          <input type="password" id="opinion_pw" name="pw" maxlength="500" required>
+        </div>
+      </fieldset>
       {{end}}
-      <input type="checkbox" id="dsgvo_opinion" name="dsgvo" onclick="document.getElementById('opinion_submit').disabled = !this.checked" required><label for=dsgvo_opinion>{{.Translation.AcceptPrivacyPolicy}}</label> <br>
-      <p id="opinion_message"></p>
-      <p><button id="opinion_submit" form="no_form" onclick="opinionSubmit();" disabled>{{$.Translation.CreatePoll}}</button></p>
+
+      <div class="pollgo-submit-area">
+        <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_opinion" name="dsgvo" required data-dsgvo-for="opinion_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
+        <p id="opinion_message" class="pollgo-message" role="status"></p>
+        <button type="button" id="opinion_submit" class="pollgo-submit" data-form="new_opinion" data-message="opinion_message"{{if .HasPassword}} data-auth="opinion_user,opinion_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="odd pollgo-panel" id="config_poll" hidden>
+    <h2>{{.Translation.LoadConfiguration}}</h2>
+    <form id="new_config" method="POST">
+      <input type="hidden" name="type" value="config">
+
+      <fieldset>
+        <legend>{{.Translation.Configuration}}</legend>
+        <textarea class="pollgo-config" id="textarea_config" name="config" rows="20" placeholder="{{.Translation.Configuration}}" maxlength="10000000"></textarea>
+      </fieldset>
+
+      {{if .HasPassword}}
+      <fieldset>
+        <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
+        <div class="pollgo-credentials">
+          <label for="config_user">{{.Translation.Username}}:</label>
+          <input type="text" id="config_user" name="user" maxlength="500" required>
+          <label for="config_pw">{{.Translation.Password}}:</label>
+          <input type="password" id="config_pw" name="pw" maxlength="500" required>
+        </div>
+      </fieldset>
+      {{end}}
+
+      <div class="pollgo-submit-area">
+        <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_config" name="dsgvo" required data-dsgvo-for="config_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
+        <p id="config_message" class="pollgo-message" role="status"></p>
+        <button type="button" id="config_submit" class="pollgo-submit" data-form="new_config" data-message="config_message"{{if .HasPassword}} data-auth="config_user,config_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
+      </div>
     </form>
   </div>
 
   <script>
-      {{if .HasPassword}}
-    function configSubmit() {
-      document.getElementById("config_message").textContent = {{.Translation.PleaseWait}}
-      let form = new FormData();
-      form.append("user", document.getElementById("config_user").value);
-      form.append("pw", document.getElementById("config_pw").value);
+  (function() {
+    let msgPleaseWait = {{.Translation.PleaseWait}};
+    let msgAuthFailure = {{.Translation.AuthentificationFailure}};
+    let msgError = {{.Translation.ErrorOccured}};
+
+    let pollSections = ["normal_poll", "date_poll", "opinion_poll", "config_poll"];
+    let selectRadios = document.querySelectorAll('input[name="select"]');
+    for (let i = 0; i < selectRadios.length; i++) {
+      selectRadios[i].addEventListener("change", function() {
+        if (!this.checked) { return; }
+        let target = this.value + "_poll";
+        for (let j = 0; j < pollSections.length; j++) {
+          let el = document.getElementById(pollSections[j]);
+          if (el) { el.hidden = (pollSections[j] !== target); }
+        }
+      });
+    }
+
+    function renumberList(list) {
+      let rows = list.querySelectorAll(":scope > .pollgo-row");
+      for (let i = 0; i < rows.length; i++) {
+        let n = i + 1;
+        let inputs = rows[i].querySelectorAll("[data-prefix]");
+        for (let j = 0; j < inputs.length; j++) {
+          let prefix = inputs[j].getAttribute("data-prefix");
+          inputs[j].setAttribute("name", prefix + n);
+          inputs[j].setAttribute("id", prefix + n);
+        }
+      }
+      let count = document.getElementById(list.getAttribute("data-count"));
+      if (count) { count.value = rows.length; }
+    }
+
+    function addRow(listId) {
+      let list = document.getElementById(listId);
+      if (!list) { return; }
+      let rows = list.querySelectorAll(":scope > .pollgo-row");
+      if (rows.length === 0) { return; }
+      let clone = rows[rows.length - 1].cloneNode(true);
+      let inputs = clone.querySelectorAll("input");
+      for (let j = 0; j < inputs.length; j++) {
+        let type = inputs[j].getAttribute("type");
+        if (type === "color") {
+          inputs[j].value = inputs[j].getAttribute("data-default") || "#9A9A9A";
+        } else if (type === "checkbox" || type === "radio") {
+          inputs[j].checked = false;
+        } else {
+          inputs[j].value = "";
+        }
+      }
+      list.appendChild(clone);
+      renumberList(list);
+    }
+
+    let addButtons = document.querySelectorAll(".pollgo-add");
+    for (let i = 0; i < addButtons.length; i++) {
+      addButtons[i].addEventListener("click", function() {
+        addRow(this.getAttribute("data-list"));
+      });
+    }
+
+    let lists = document.querySelectorAll("[data-count]");
+    for (let i = 0; i < lists.length; i++) {
+      lists[i].addEventListener("click", function(e) {
+        let btn = e.target.closest ? e.target.closest(".pollgo-remove") : null;
+        if (!btn) { return; }
+        let rows = this.querySelectorAll(":scope > .pollgo-row");
+        if (rows.length <= 1) { return; }
+        let row = btn.closest(".pollgo-row");
+        if (row) { row.remove(); }
+        renumberList(this);
+      });
+    }
+
+    function submitPoll(button) {
+      let form = document.getElementById(button.getAttribute("data-form"));
+      let message = document.getElementById(button.getAttribute("data-message"));
+      let auth = button.getAttribute("data-auth");
+      if (!auth) {
+        form.submit();
+        return;
+      }
+      let authIds = auth.split(",");
+      message.textContent = msgPleaseWait;
+      let data = new FormData();
+      data.append("user", document.getElementById(authIds[0]).value);
+      data.append("pw", document.getElementById(authIds[1]).value);
       let xhr = new XMLHttpRequest();
       xhr.timeout = 10000;
-      xhr.open("Put", window.location, true);
-      
+      xhr.open("PUT", window.location, true);
       xhr.onload = function() {
-        if (xhr.status == 202) { 
-          document.getElementById("new_config").submit();
+        if (xhr.status == 202) {
+          form.submit();
         } else if (xhr.status == 403) {
-          document.getElementById("config_message").textContent = {{.Translation.AuthentificationFailure}};
+          message.textContent = msgAuthFailure;
         } else {
-          document.getElementById("config_message").textContent = xhr.responseText;
+          message.textContent = xhr.responseText;
         }
       };
-
-      xhr.onerror = function(e) {
-        document.getElementById("config_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.ontimeout = function(e) {
-        document.getElementById("config_message").textContent = {{.Translation.ErrorOccured}}
-      };
-
-      xhr.send(form);
+      xhr.onerror = function() { message.textContent = msgError; };
+      xhr.ontimeout = function() { message.textContent = msgError; };
+      xhr.send(data);
     }
-    {{else}}
-    function configSubmit() {
-      document.getElementById("new_config").submit();
+
+    let submitButtons = document.querySelectorAll(".pollgo-submit");
+    for (let i = 0; i < submitButtons.length; i++) {
+      submitButtons[i].addEventListener("click", function() {
+        submitPoll(this);
+      });
     }
-    {{end}}
+
+    let dsgvoBoxes = document.querySelectorAll("[data-dsgvo-for]");
+    for (let i = 0; i < dsgvoBoxes.length; i++) {
+      dsgvoBoxes[i].addEventListener("change", function() {
+        let target = document.getElementById(this.getAttribute("data-dsgvo-for"));
+        if (target) { target.disabled = !this.checked; }
+      });
+    }
+  })();
   </script>
-
-  <div class="odd" id="config_poll" hidden>
-    <h2>{{.Translation.LoadConfiguration}}</h2>
-    <form id="new_config" method="POST">
-      <input type="hidden" name="type" value="config">
-      <textarea id="textarea_config" name="config" rows="30" form="new_config" placeholder="{{.Translation.Configuration}}" maxlength="10000000"></textarea> <br> <hr>
-      {{if .HasPassword}}
-      <table style="border: none;">
-        <tr style="border: none; background-color: inherit;">
-          <td style="border: none;"><label for="config_user">{{.Translation.Username}}: </label></td>
-          <td style="border: none;"><input type="text" id="config_user" name="user" maxlength="500" required></td>
-        </tr>
-        <tr style="border: none; background-color: inherit;">
-         <td style="border: none;"><label for="config_pw">{{.Translation.Password}}: </label></td>
-         <td style="border: none;"><input type="password" id="config_pw" name="pw" maxlength="500" required></td>
-        </tr>
-      </table>
-      {{end}}
-      <input type="checkbox" id="dsgvo_config" name="dsgvo" onclick="document.getElementById('config_submit').disabled = !this.checked" required><label for=dsgvo_config>{{.Translation.AcceptPrivacyPolicy}}</label> <br>
-      <p id="config_message"></p>
-      <p><button id="config_submit" form="no_form" onclick="configSubmit();" disabled>{{$.Translation.CreatePoll}}</button></p>
-    </form>
-  </div>
 
   <footer>
     <div>
