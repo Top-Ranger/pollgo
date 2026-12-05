@@ -649,25 +649,28 @@
       renumberList(calendarList);
     }
 
-    function placePanelNearCalendar(panel) {
+    function placePanelNearCalendar() {
       let w = document.getElementById("calendar_widget");
       if (w && w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
-      // Position/centering is pure CSS (.pollgo-time-panel + media query);
-      // here we only make the panel visible.
-      panel.style.display = "block";
+      // Position/centering is pure CSS (.pollgo-time-backdrop flex overlay
+      // + media query); here we only make the overlay visible.
+      timeBackdrop.style.display = "flex";
     }
 
+    let timeBackdrop = document.createElement("div");
+    timeBackdrop.className = "pollgo-time-backdrop";
+    timeBackdrop.style.display = "none";
     let timePanel = document.createElement("div");
     timePanel.className = "pollgo-time-panel";
-    timePanel.style.display = "none";
     timePanel.setAttribute("aria-label", labelTime);
-    document.getElementById("calendar_poll").appendChild(timePanel);
+    timeBackdrop.appendChild(timePanel);
+    document.getElementById("calendar_poll").appendChild(timeBackdrop);
     let timePanelDate = null;
     let selHour = 12;
     let selMinute = 0;
 
     function closeTimePanel() {
-      timePanel.style.display = "none";
+      timeBackdrop.style.display = "none";
       timePanelDate = null;
     }
 
@@ -763,11 +766,12 @@
     function openTimePickerFor(dateStr) {
       timePanelDate = dateStr;
       buildTimePanel();
-      placePanelNearCalendar(timePanel);
+      placePanelNearCalendar();
     }
 
     document.addEventListener("click", function(e) {
-      if (timePanel.style.display !== "block") { return; }
+      if (timeBackdrop.style.display !== "flex") { return; }
+      if (e.target === timeBackdrop) { closeTimePanel(); return; }
       if (timePanel.contains && timePanel.contains(e.target)) { return; }
       if (e.target.closest && (e.target.closest(".pollgo-cal-day") || e.target.closest(".pollgo-cal-add"))) { return; }
       closeTimePanel();

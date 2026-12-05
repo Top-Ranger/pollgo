@@ -387,28 +387,35 @@ pre {
     font-weight: bold;
 }
 
-.pollgo-time-panel {
+.pollgo-time-backdrop {
     position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 701px) {
+    .pollgo-time-backdrop {
+        justify-content: flex-start;
+        padding-left: 1rem;
+    }
+}
+
+.pollgo-time-panel {
     background-color: #FFFFFF;
     border: 1px solid var(--contra-dark);
     border-radius: 0.3rem;
     padding: 0.4rem;
-    display: inline-block;
     max-width: calc(100vw - 16px);
     max-height: calc(100vh - 16px);
     overflow-y: auto;
     box-sizing: border-box;
-}
-
-@media (min-width: 701px) {
-    .pollgo-time-panel {
-        left: 1rem;
-        transform: translateY(-50%);
-    }
 }
 
 .pollgo-time-cols {
