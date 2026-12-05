@@ -640,7 +640,7 @@
       renumberList(calendarList);
     }
 
-    function placePickerNearCalendar(picker) {
+    function placePanelNearCalendar(panel) {
       let w = document.getElementById("calendar_widget");
       if (!w) { return; }
       if (w.scrollIntoView) { w.scrollIntoView({ block: "center" }); }
@@ -648,43 +648,63 @@
         let r = w.getBoundingClientRect();
         let top = r.bottom + 4;
         let vh = window.innerHeight || 800;
-        if (top + 180 > vh) { top = Math.max(0, vh - 200); }
-        picker.style.position = "fixed";
-        picker.style.left = Math.max(0, r.left) + "px";
-        picker.style.top = top + "px";
+        if (top + 260 > vh) { top = Math.max(0, vh - 280); }
+        panel.style.position = "fixed";
+        panel.style.left = Math.max(0, r.left) + "px";
+        panel.style.top = top + "px";
       }
     }
 
-    let timePicker = document.createElement("input");
-    timePicker.type = "time";
-    timePicker.style.position = "absolute";
-    timePicker.style.opacity = "0";
-    timePicker.style.pointerEvents = "none";
-    timePicker.setAttribute("aria-label", labelTime);
-    document.getElementById("calendar_poll").appendChild(timePicker);
-    let timePickerDate = null;
-    timePicker.addEventListener("change", function() {
-      if (timePickerDate && this.value) {
-        let row = calendarRowForDate(timePickerDate);
-        if (!row) {
-          addCalendarDate(timePickerDate);
-          row = calendarRowForDate(timePickerDate);
+    let timePanel = document.createElement("div");
+    timePanel.className = "pollgo-time-panel";
+    timePanel.style.display = "none";
+    timePanel.setAttribute("aria-label", labelTime);
+    document.getElementById("calendar_poll").appendChild(timePanel);
+    let timePanelDate = null;
+
+    function closeTimePanel() {
+      timePanel.style.display = "none";
+      timePanelDate = null;
+    }
+
+    function buildTimePanel() {
+      timePanel.textContent = "";
+      for (let h = 0; h < 24; h++) {
+        for (let m = 0; m < 60; m += 15) {
+          let t = ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2);
+          let b = document.createElement("button");
+          b.type = "button";
+          b.className = "pollgo-time-option";
+          b.textContent = t;
+          b.addEventListener("click", function() {
+            if (timePanelDate) {
+              let row = calendarRowForDate(timePanelDate);
+              if (!row) {
+                addCalendarDate(timePanelDate);
+                row = calendarRowForDate(timePanelDate);
+              }
+              if (row) { addCalendarTime(row, t); }
+            }
+            closeTimePanel();
+          });
+          timePanel.appendChild(b);
         }
-        if (row) { addCalendarTime(row, this.value); }
-      }
-      timePickerDate = null;
-      this.value = "";
-    });
-    function openTimePickerFor(dateStr) {
-      timePickerDate = dateStr;
-      timePicker.value = "";
-      placePickerNearCalendar(timePicker);
-      try {
-        timePicker.showPicker();
-      } catch (e) {
-        timePicker.focus();
       }
     }
+
+    function openTimePickerFor(dateStr) {
+      timePanelDate = dateStr;
+      buildTimePanel();
+      placePanelNearCalendar(timePanel);
+      timePanel.style.display = "block";
+    }
+
+    document.addEventListener("click", function(e) {
+      if (timePanel.style.display !== "block") { return; }
+      if (timePanel.contains && timePanel.contains(e.target)) { return; }
+      if (e.target.closest && (e.target.closest(".pollgo-cal-day") || e.target.closest(".pollgo-cal-add"))) { return; }
+      closeTimePanel();
+    });
 
     calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, {
       onToggleDay: function(dateStr) {
