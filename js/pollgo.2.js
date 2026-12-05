@@ -16,9 +16,9 @@
 // pollgoCreateCalendar renders a month calendar into the given container.
 // getSelected() must return an array of objects { date: "YYYY-MM-DD", times: ["HH:MM", ...] }.
 // handlers: {
-//   onToggleDay(dateStr),   // a selected day was clicked (removal flow)
+//   onToggleDay(dateStr),   // the x of a selected day was clicked (removal flow)
 //   onAddDay(dateStr),      // an empty day was clicked (open a date picker)
-//   onAddTime(dateStr),     // the "+" of a day was clicked (open a time picker)
+//   onAddTime(dateStr),     // a selected day or the "+" was clicked (open a time picker)
 //   onRemoveTime(dateStr, timeStr) // the x of a slot was clicked
 // }
 // Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
@@ -135,7 +135,7 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                         b.classList.add("pollgo-cal-today");
                     }
                     b.addEventListener("click", function() {
-                        if (handlers.onToggleDay) { handlers.onToggleDay(this.getAttribute("data-date")); }
+                        if (handlers.onAddTime) { handlers.onAddTime(this.getAttribute("data-date")); }
                     });
                 } else {
                     if (dateStr === todayStr) {
@@ -146,6 +146,19 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                     });
                 }
                 td.appendChild(b);
+
+                if (isSelected) {
+                    let dayRemove = document.createElement("button");
+                    dayRemove.type = "button";
+                    dayRemove.className = "pollgo-cal-day-remove";
+                    dayRemove.textContent = "\u2715";
+                    dayRemove.setAttribute("aria-label", removeLabel);
+                    dayRemove.setAttribute("title", removeLabel);
+                    dayRemove.addEventListener("click", function() {
+                        if (handlers.onToggleDay) { handlers.onToggleDay(dateStr); }
+                    });
+                    td.appendChild(dayRemove);
+                }
 
                 let plus = document.createElement("button");
                 plus.type = "button";

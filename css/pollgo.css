@@ -319,6 +319,15 @@ pre {
     font-size: small;
 }
 
+.pollgo-cal-day-remove {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0 0.2rem;
+    font-size: small;
+    font-weight: bold;
+}
+
 .pollgo-date-row {
     align-items: flex-start;
 }

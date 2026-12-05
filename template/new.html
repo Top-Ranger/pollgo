@@ -654,8 +654,18 @@
       }
       this.value = "";
     });
+    function placePickerNearCalendar(picker) {
+      let w = document.getElementById("calendar_widget");
+      if (w && w.getBoundingClientRect) {
+        let r = w.getBoundingClientRect();
+        picker.style.position = "fixed";
+        picker.style.left = Math.max(0, r.left) + "px";
+        picker.style.top = (r.bottom + 4) + "px";
+      }
+    }
     function openDatePickerFor(dateStr) {
       datePicker.value = dateStr;
+      placePickerNearCalendar(datePicker);
       try {
         datePicker.showPicker();
       } catch (e) {
@@ -686,6 +696,7 @@
     function openTimePickerFor(dateStr) {
       timePickerDate = dateStr;
       timePicker.value = "";
+      placePickerNearCalendar(timePicker);
       try {
         timePicker.showPicker();
       } catch (e) {
