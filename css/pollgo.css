@@ -252,10 +252,11 @@ pre {
 }
 
 .pollgo-credentials {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max-content 1fr;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.4rem 0.5rem;
+    max-width: 30rem;
 }
 
 .pollgo-submit-area {
