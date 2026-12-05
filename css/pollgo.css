@@ -155,7 +155,31 @@ pre {
 .pollgo-type-grid {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 1.5rem;
+}
+
+.pollgo-type-grid details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+}
+
+.pollgo-type-grid details summary {
+    cursor: pointer;
+}
+
+.pollgo-bulk > summary {
+    cursor: pointer;
+    font-weight: bold;
+    margin: 0.4rem 0;
+}
+
+.pollgo-dateslist > summary {
+    cursor: pointer;
+    margin: 0.4rem 0;
 }
 
 .pollgo-description {
@@ -242,4 +266,181 @@ pre {
     font-weight: bold;
     min-height: 1.2em;
     margin: 0.25rem 0;
+}
+
+.pollgo-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.4rem 0;
+}
+
+.pollgo-cal {
+    width: auto;
+}
+
+.pollgo-cal td {
+    text-align: center;
+    vertical-align: top;
+    min-width: 2.2rem;
+}
+
+.pollgo-cal-day,
+.pollgo-cal-add,
+.pollgo-cal-day-remove {
+    vertical-align: top;
+}
+
+.pollgo-cal-day {
+    width: 100%;
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.2rem 0;
+}
+
+.pollgo-cal-day:hover {
+    text-decoration: underline;
+}
+
+.pollgo-cal-day.pollgo-cal-selected {
+    background-color: var(--primary-colour-light);
+    border: 2px solid var(--primary-colour);
+    border-radius: 0.3rem;
+    font-weight: bold;
+}
+
+.pollgo-cal-day.pollgo-cal-today {
+    text-decoration: underline;
+}
+
+.pollgo-cal-num {
+    display: block;
+}
+
+.pollgo-cal-slots {
+    display: block;
+    font-size: small;
+    font-weight: normal;
+}
+
+.pollgo-cal-slot {
+    display: block;
+}
+
+.pollgo-cal-whole {
+    font-style: italic;
+}
+
+.pollgo-cal-add {
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 0.2rem;
+}
+
+.pollgo-cal-slot-remove {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0 0.2rem;
+    font-size: small;
+}
+
+.pollgo-cal-day-remove {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0 0.2rem;
+    font-size: small;
+    font-weight: bold;
+}
+
+.pollgo-time-panel {
+    z-index: 10;
+    background-color: #FFFFFF;
+    border: 1px solid var(--contra-dark);
+    border-radius: 0.3rem;
+    padding: 0.4rem;
+    display: inline-block;
+}
+
+.pollgo-time-cols {
+    display: flex;
+    gap: 0.3rem;
+    max-height: 30vh;
+}
+
+.pollgo-time-col {
+    overflow-y: auto;
+    max-height: 30vh;
+    width: 4rem;
+    border: 1px solid #BBBBBB;
+    border-radius: 0.2rem;
+}
+
+.pollgo-time-option {
+    display: block;
+    width: 100%;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.25rem 0;
+    border: none;
+    background: none;
+    text-align: center;
+}
+
+.pollgo-time-option:hover {
+    background-color: var(--primary-colour-light);
+}
+
+.pollgo-time-option-sel {
+    background-color: var(--primary-colour-light);
+    font-weight: bold;
+}
+
+.pollgo-time-head {
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 0.3rem;
+}
+
+.pollgo-time-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+}
+
+.pollgo-time-confirm,
+.pollgo-time-confirm-date {
+    flex: 1;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.3rem 0.5rem;
+}
+
+.pollgo-date-row {
+    align-items: flex-start;
+}
+
+.pollgo-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pollgo-time-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.pollgo-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
 }

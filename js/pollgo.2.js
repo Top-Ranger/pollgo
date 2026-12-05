@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2025 Marcus Soll
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// pollgoCreateCalendar renders a month calendar into the given container.
+// getSelected() must return an array of objects { date: "YYYY-MM-DD", times: ["HH:MM", ...] }.
+// handlers: {
+//   onToggleDay(dateStr),   // the x of a selected day was clicked (removal flow)
+//   onAddTime(dateStr),     // a day or the "+" was clicked (open a time picker)
+//   onRemoveTime(dateStr, timeStr) // the x of a slot was clicked
+// }
+// Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
+// prevMonth, nextMonth, wholeDay, addTime, remove } customises labels.
+// Returns an object with refresh() and goTo(dateStr).
+function pollgoCreateCalendar(container, getSelected, handlers) {
+    if (!container) {
+        return null;
+    }
+
+    handlers = handlers || {};
+    let cfg = window.PollGoCalendar || {};
+    let weekdays = cfg.weekdays || ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    let prevLabel = cfg.prevMonth || "Previous month";
+    let nextLabel = cfg.nextMonth || "Next month";
+    let wholeDayLabel = cfg.wholeDay || "whole day";
+    let addTimeLabel = cfg.addTime || "Add time";
+    let removeLabel = cfg.remove || "Remove";
+
+    let today = new Date();
+    let todayStr = pollgoFormatDate(today);
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+
+    function pollgoFormatDate(d) {
+        let m = ("0" + (d.getMonth() + 1)).slice(-2);
+        let day = ("0" + d.getDate()).slice(-2);
+        return d.getFullYear() + "-" + m + "-" + day;
+    }
+
+    function render() {
+        container.textContent = "";
+
+        let selected = {};
+        let dates = getSelected() || [];
+        for (let i = 0; i < dates.length; i++) {
+            selected[dates[i].date] = dates[i].times || [];
+        }
+
+        let nav = document.createElement("div");
+        nav.className = "pollgo-cal-nav";
+        let prev = document.createElement("button");
+        prev.type = "button";
+        prev.textContent = "\u2039";
+        prev.setAttribute("aria-label", prevLabel);
+        prev.addEventListener("click", function() {
+            viewMonth--;
+            if (viewMonth < 0) {
+                viewMonth = 11;
+                viewYear--;
+            }
+            render();
+        });
+        let next = document.createElement("button");
+        next.type = "button";
+        next.textContent = "\u203A";
+        next.setAttribute("aria-label", nextLabel);
+        next.addEventListener("click", function() {
+            viewMonth++;
+            if (viewMonth > 11) {
+                viewMonth = 0;
+                viewYear++;
+            }
+            render();
+        });
+        let title = document.createElement("strong");
+        let lang = document.documentElement.lang || "en";
+        title.textContent = new Date(viewYear, viewMonth, 1).toLocaleString(lang, { month: "long", year: "numeric" });
+        nav.appendChild(prev);
+        nav.appendChild(title);
+        nav.appendChild(next);
+        container.appendChild(nav);
+
+        let table = document.createElement("table");
+        table.className = "pollgo-cal";
+        let thead = document.createElement("thead");
+        let headRow = document.createElement("tr");
+        for (let i = 0; i < 7; i++) {
+            let th = document.createElement("th");
+            th.textContent = weekdays[i];
+            headRow.appendChild(th);
+        }
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        let tbody = document.createElement("tbody");
+        let first = new Date(viewYear, viewMonth, 1);
+        let offset = (first.getDay() + 6) % 7; // week starts on Monday
+        let daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        let day = 1;
+        for (let w = 0; w < 6; w++) {
+            let tr = document.createElement("tr");
+            for (let dow = 0; dow < 7; dow++) {
+                let td = document.createElement("td");
+                td.className = "centre";
+                if ((w === 0 && dow < offset) || day > daysInMonth) {
+                    tr.appendChild(td);
+                    continue;
+                }
+                let dateStr = pollgoFormatDate(new Date(viewYear, viewMonth, day));
+                let isSelected = dateStr in selected;
+
+                let b = document.createElement("button");
+                b.type = "button";
+                b.className = "pollgo-cal-day";
+                b.setAttribute("data-date", dateStr);
+                let num = document.createElement("span");
+                num.className = "pollgo-cal-num";
+                num.textContent = day;
+                b.appendChild(num);
+                if (isSelected) {
+                    b.classList.add("pollgo-cal-selected");
+                }
+                if (dateStr === todayStr) {
+                    b.classList.add("pollgo-cal-today");
+                }
+                b.addEventListener("click", function() {
+                    if (handlers.onAddTime) { handlers.onAddTime(this.getAttribute("data-date")); }
+                });
+                td.appendChild(b);
+
+                if (isSelected) {
+                    let dayRemove = document.createElement("button");
+                    dayRemove.type = "button";
+                    dayRemove.className = "pollgo-cal-day-remove";
+                    dayRemove.textContent = "\u2715";
+                    dayRemove.setAttribute("aria-label", removeLabel);
+                    dayRemove.setAttribute("title", removeLabel);
+                    dayRemove.addEventListener("click", function() {
+                        if (handlers.onToggleDay) { handlers.onToggleDay(dateStr); }
+                    });
+                    td.appendChild(dayRemove);
+                }
+
+                let plus = document.createElement("button");
+                plus.type = "button";
+                plus.className = "pollgo-cal-add";
+                plus.textContent = "+";
+                plus.setAttribute("aria-label", addTimeLabel);
+                plus.setAttribute("title", addTimeLabel);
+                plus.addEventListener("click", function() {
+                    if (handlers.onAddTime) { handlers.onAddTime(dateStr); }
+                });
+                td.appendChild(plus);
+
+                if (isSelected) {
+                    let slots = selected[dateStr];
+                    let slotsBox = document.createElement("span");
+                    slotsBox.className = "pollgo-cal-slots";
+                    if (slots.length > 0) {
+                        for (let s = 0; s < slots.length; s++) {
+                            let slotSpan = document.createElement("span");
+                            slotSpan.className = "pollgo-cal-slot";
+                            let slotText = document.createElement("span");
+                            slotText.className = "pollgo-cal-slot-time";
+                            slotText.textContent = slots[s];
+                            slotSpan.appendChild(slotText);
+                            let slotRemove = document.createElement("button");
+                            slotRemove.type = "button";
+                            slotRemove.className = "pollgo-cal-slot-remove";
+                            slotRemove.textContent = "\u2715";
+                            slotRemove.setAttribute("aria-label", removeLabel);
+                            slotRemove.addEventListener("click", function() {
+                                if (handlers.onRemoveTime) { handlers.onRemoveTime(dateStr, slots[s]); }
+                            });
+                            slotSpan.appendChild(slotRemove);
+                            slotsBox.appendChild(slotSpan);
+                        }
+                    } else {
+                        let wholeSpan = document.createElement("span");
+                        wholeSpan.className = "pollgo-cal-slot pollgo-cal-whole";
+                        wholeSpan.textContent = wholeDayLabel;
+                        slotsBox.appendChild(wholeSpan);
+                    }
+                    td.appendChild(slotsBox);
+                }
+
+                tr.appendChild(td);
+                day++;
+            }
+            tbody.appendChild(tr);
+            if (day > daysInMonth) {
+                break;
+            }
+        }
+        table.appendChild(tbody);
+        container.appendChild(table);
+    }
+
+    function goTo(dateStr) {
+        if (!dateStr) { return; }
+        let parts = dateStr.split("-");
+        if (parts.length !== 3) { return; }
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10);
+        if (isNaN(y) || isNaN(m) || m < 1 || m > 12) { return; }
+        viewYear = y;
+        viewMonth = m - 1;
+        render();
+    }
+
+    render();
+
+    return {
+        refresh: render,
+        goTo: goTo
+    };
+}

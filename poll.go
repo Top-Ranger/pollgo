@@ -809,6 +809,152 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				return
 			}
 			p.initialised = true
+		case "calendar":
+			tl := GetDefaultTranslation()
+			p.AnswerOption = [][]string{{tl.DateYes, "1.0", "#243D00"}, {tl.DateOnlyIfNeeded, "0.25", "#9A9A9A"}, {tl.DateNo, "-1.0", "#E3C2D4"}, {tl.DateCanNotSay, "0.0", "#F7F7F7"}}
+
+			p.Description = r.Form.Get("description")
+			searchid := 0
+			searchuntil, err := strconv.Atoi(r.Form.Get("calendardate"))
+			if err != nil {
+				rw.WriteHeader(http.StatusBadRequest)
+				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
+				textTemplate.Execute(rw, t)
+				return
+			}
+			budget := config.MaxNumberQuestions
+			if searchuntil > budget*2 { // Allow for a few blank fields here
+				rw.WriteHeader(http.StatusBadRequest)
+				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+				textTemplate.Execute(rw, t)
+				return
+			}
+			dateRead := "2006-01-02"
+			timeWrite := "02.01.2006 15:04"
+			timeWriteNoTime := "02.01.2006"
+			dateOrder := make([]string, 0)
+			dateTimes := make(map[string][][]int)
+			seen := make(map[string]bool)
+			for {
+				searchid++
+				if searchid > searchuntil+1 {
+					break
+				}
+				name := r.Form.Get(fmt.Sprintf("calendardate%d", searchid))
+				if name == "" {
+					continue
+				}
+				d, err := time.Parse(dateRead, name)
+				if err != nil {
+					rw.WriteHeader(http.StatusBadRequest)
+					t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+					textTemplate.Execute(rw, t)
+					return
+				}
+				key := d.Format(dateRead)
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+				dateOrder = append(dateOrder, key)
+
+				// Timeslots can be set individually per date
+				times := make([][]int, 0)
+				seenTimes := make(map[string]bool)
+				timecount, err := strconv.Atoi(r.Form.Get(fmt.Sprintf("calendardatetime%d", searchid)))
+				if err != nil {
+					timecount = 0
+				}
+				if timecount > budget*2 { // Allow for a few blank fields here
+					rw.WriteHeader(http.StatusBadRequest)
+					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+					textTemplate.Execute(rw, t)
+					return
+				}
+				tsearch := 0
+				for {
+					tsearch++
+					if tsearch > timecount+1 {
+						break
+					}
+					tname := r.Form.Get(fmt.Sprintf("calendardatetime%d_%d", searchid, tsearch))
+					if tname == "" {
+						continue
+					}
+					split := strings.Split(tname, ":")
+					if len(split) != 2 {
+						break
+					}
+					hh, err := strconv.Atoi(split[0])
+					if err != nil {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					mm, err := strconv.Atoi(split[1])
+					if err != nil {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					if hh < 0 || hh > 23 || mm < 0 || mm > 59 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					tkey := fmt.Sprintf("%02d:%02d", hh, mm)
+					if seenTimes[tkey] {
+						continue
+					}
+					seenTimes[tkey] = true
+					times = append(times, []int{hh, mm})
+				}
+				sort.Sort(timesSort(times))
+				dateTimes[key] = times
+			}
+
+			sort.Strings(dateOrder)
+			for _, key := range dateOrder {
+				d, _ := time.Parse(dateRead, key)
+				times := dateTimes[key]
+				if len(times) == 0 {
+					p.Questions = append(p.Questions, FormatTimeDisplay(d, timeWriteNoTime))
+					budget--
+					if budget < 0 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+					continue
+				}
+				for i := range times {
+					p.Questions = append(p.Questions, FormatTimeDisplay(time.Date(d.Year(), d.Month(), d.Day(), times[i][0], times[i][1], 0, 0, d.Location()), timeWrite))
+					budget--
+					if budget < 0 {
+						rw.WriteHeader(http.StatusBadRequest)
+						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollToLargeError)), tl, config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+				}
+			}
+			if len(p.Questions) == 0 {
+				rw.WriteHeader(http.StatusBadRequest)
+				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(tl.PollNoOptions)), tl, config.ServerPath}
+				textTemplate.Execute(rw, t)
+				return
+			}
+			if !VerifyPollConfig(*p) {
+				rw.WriteHeader(http.StatusBadRequest)
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+				textTemplate.Execute(rw, t)
+				return
+			}
+			p.initialised = true
 		case "config":
 			c := r.Form.Get("config")
 			if c == "" {
