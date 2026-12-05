@@ -643,7 +643,9 @@
         if (dates[i].date === dateStr) { found = true; break; }
       }
       if (found) {
-        removeCalendarDate(dateStr);
+        if (window.confirm(msgDeleteDate)) {
+          removeCalendarDate(dateStr);
+        }
       } else {
         addCalendarDate(dateStr);
       }
