@@ -679,6 +679,15 @@
 
     function buildTimePanel() {
       timePanel.textContent = "";
+      let head = document.createElement("div");
+      head.className = "pollgo-time-head";
+      if (timePanelDate) {
+        let p = timePanelDate.split("-");
+        let d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        let lang = document.documentElement.lang || "en";
+        head.textContent = d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      }
+      timePanel.appendChild(head);
       let cols = document.createElement("div");
       cols.className = "pollgo-time-cols";
       let hourCol = document.createElement("div");
