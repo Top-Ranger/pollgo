@@ -242,13 +242,12 @@ button.pollgo-add,
 button.pollgo-remove,
 button.pollgo-submit {
     border: 1px solid var(--contra-dark);
-    border-radius: 0.4rem;
+    border-radius: 0.3rem;
     background-color: #FFFFFF;
     color: var(--contra-dark);
-    padding: 0.4rem 0.8rem;
+    padding: 0.2rem 0.6rem;
     cursor: pointer;
     font-family: inherit;
-    font-size: inherit;
 }
 
 button.pollgo-add:hover,
@@ -259,14 +258,25 @@ button.pollgo-remove:hover {
 button.pollgo-remove {
     color: #A00000;
     font-weight: bold;
-    padding: 0.4rem 0.6rem;
+    padding: 0.2rem 0.45rem;
 }
 
 button.pollgo-submit {
     background-color: var(--primary-colour);
     color: var(--text-light);
-    font-size: large;
-    padding: 0.6rem 1.2rem;
+    padding: 0.3rem 0.9rem;
+}
+
+.pollgo-add-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+}
+
+.pollgo-count {
+    width: 4.5rem;
 }
 
 button.pollgo-submit:hover:not(:disabled) {

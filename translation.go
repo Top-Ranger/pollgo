@@ -36,6 +36,7 @@ type Translation struct {
 	WeekdaySaturday            string
 	WeekdaySunday              string
 	Weekdays                   string
+	NumberToAdd                string
 	DateYes                    string
 	DateNo                     string
 	DateOnlyIfNeeded           string

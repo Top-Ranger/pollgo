@@ -64,7 +64,11 @@
             <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
           </div>
         </div>
-        <button type="button" class="pollgo-add" data-list="normal_answers">+ {{.Translation.AddOption}}</button>
+        <div class="pollgo-add-row">
+          <label for="count_normal_answers">{{.Translation.NumberToAdd}}:</label>
+          <input type="number" id="count_normal_answers" class="pollgo-count" min="1" max="100" value="1">
+          <button type="button" class="pollgo-add" data-list="normal_answers" data-count-input="count_normal_answers">+ {{.Translation.AddOption}}</button>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -83,7 +87,11 @@
             <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
           </div>
         </div>
-        <button type="button" class="pollgo-add" data-list="normal_answer_options">+ {{.Translation.AddOption}}</button>
+        <div class="pollgo-add-row">
+          <label for="count_normal_answer_options">{{.Translation.NumberToAdd}}:</label>
+          <input type="number" id="count_normal_answer_options" class="pollgo-count" min="1" max="100" value="1">
+          <button type="button" class="pollgo-add" data-list="normal_answer_options" data-count-input="count_normal_answer_options">+ {{.Translation.AddOption}}</button>
+        </div>
       </fieldset>
 
       {{if .HasPassword}}
@@ -148,7 +156,11 @@
             <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
           </div>
         </div>
-        <button type="button" class="pollgo-add" data-list="date_times">+ {{.Translation.AddTime}}</button>
+        <div class="pollgo-add-row">
+          <label for="count_date_times">{{.Translation.NumberToAdd}}:</label>
+          <input type="number" id="count_date_times" class="pollgo-count" min="1" max="100" value="1">
+          <button type="button" class="pollgo-add" data-list="date_times" data-count-input="count_date_times">+ {{.Translation.AddTime}}</button>
+        </div>
         <p><label class="pollgo-notime"><input type="checkbox" id="notime" name="notime"> <span>{{.Translation.NoTime}}</span></label></p>
       </fieldset>
 
@@ -195,7 +207,11 @@
             <button type="button" class="pollgo-remove" aria-label="&#10005;">&#10005;</button>
           </div>
         </div>
-        <button type="button" class="pollgo-add" data-list="opinion_items">+ {{.Translation.AddOpinionItem}}</button>
+        <div class="pollgo-add-row">
+          <label for="count_opinion_items">{{.Translation.NumberToAdd}}:</label>
+          <input type="number" id="count_opinion_items" class="pollgo-count" min="1" max="100" value="1">
+          <button type="button" class="pollgo-add" data-list="opinion_items" data-count-input="count_opinion_items">+ {{.Translation.AddOpinionItem}}</button>
+        </div>
       </fieldset>
 
       {{if .HasPassword}}
@@ -282,31 +298,38 @@
       if (count) { count.value = rows.length; }
     }
 
-    function addRow(listId) {
+    function addRows(listId, n) {
       let list = document.getElementById(listId);
       if (!list) { return; }
-      let rows = list.querySelectorAll(":scope > .pollgo-row");
-      if (rows.length === 0) { return; }
-      let clone = rows[rows.length - 1].cloneNode(true);
-      let inputs = clone.querySelectorAll("input");
-      for (let j = 0; j < inputs.length; j++) {
-        let type = inputs[j].getAttribute("type");
-        if (type === "color") {
-          inputs[j].value = inputs[j].getAttribute("data-default") || "#9A9A9A";
-        } else if (type === "checkbox" || type === "radio") {
-          inputs[j].checked = false;
-        } else {
-          inputs[j].value = "";
+      n = Math.floor(n);
+      if (isNaN(n) || n < 1) { n = 1; }
+      if (n > 100) { n = 100; }
+      for (let k = 0; k < n; k++) {
+        let rows = list.querySelectorAll(":scope > .pollgo-row");
+        if (rows.length === 0) { return; }
+        let clone = rows[rows.length - 1].cloneNode(true);
+        let inputs = clone.querySelectorAll("input");
+        for (let j = 0; j < inputs.length; j++) {
+          let type = inputs[j].getAttribute("type");
+          if (type === "color") {
+            inputs[j].value = inputs[j].getAttribute("data-default") || "#9A9A9A";
+          } else if (type === "checkbox" || type === "radio") {
+            inputs[j].checked = false;
+          } else {
+            inputs[j].value = "";
+          }
         }
+        list.appendChild(clone);
       }
-      list.appendChild(clone);
       renumberList(list);
     }
 
     let addButtons = document.querySelectorAll(".pollgo-add");
     for (let i = 0; i < addButtons.length; i++) {
       addButtons[i].addEventListener("click", function() {
-        addRow(this.getAttribute("data-list"));
+        let countInput = document.getElementById(this.getAttribute("data-count-input"));
+        let n = countInput ? parseInt(countInput.value, 10) : 1;
+        addRows(this.getAttribute("data-list"), n);
       });
     }
 
