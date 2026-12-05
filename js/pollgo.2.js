@@ -147,9 +147,22 @@ function pollgoCreateCalendar(container, getSelected, onToggleDay) {
         container.appendChild(table);
     }
 
+    function goTo(dateStr) {
+        if (!dateStr) { return; }
+        let parts = dateStr.split("-");
+        if (parts.length !== 3) { return; }
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10);
+        if (isNaN(y) || isNaN(m) || m < 1 || m > 12) { return; }
+        viewYear = y;
+        viewMonth = m - 1;
+        render();
+    }
+
     render();
 
     return {
-        refresh: render
+        refresh: render,
+        goTo: goTo
     };
 }

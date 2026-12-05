@@ -637,7 +637,9 @@
     let calSingleAdd = document.getElementById("cal_single_add");
     if (calSingleAdd) {
       calSingleAdd.addEventListener("click", function() {
-        addCalendarDate(calSingle.value);
+        let v = calSingle.value;
+        addCalendarDate(v);
+        if (v && calendarApi) { calendarApi.goTo(v); }
         calSingle.value = "";
       });
     }
@@ -668,16 +670,21 @@
           }
         }
         let count = 0;
+        let firstAdded = null;
         let d = start;
         while (d <= end && count < 366) {
           if (!anyWeekday || weekdays[d.getDay()]) {
             let m = ("0" + (d.getMonth() + 1)).slice(-2);
             let day = ("0" + d.getDate()).slice(-2);
-            addCalendarDate(d.getFullYear() + "-" + m + "-" + day);
+            let ds = d.getFullYear() + "-" + m + "-" + day;
+            let before = calendarDates().length;
+            addCalendarDate(ds);
+            if (calendarDates().length > before && !firstAdded) { firstAdded = ds; }
             count++;
           }
           d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
         }
+        if (firstAdded && calendarApi) { calendarApi.goTo(firstAdded); }
       });
     }
   })();
