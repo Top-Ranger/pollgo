@@ -27,6 +27,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -522,18 +523,29 @@ func (fm *FileMemory) LoadConfig(data []byte) error {
 			if strings.HasPrefix(files[f], ".") && files[f] != "." && files[f] != ".." {
 				countRepaired++
 				path, _ := strings.CutPrefix(files[f], ".")
-				// If path exists, assume that the write was not complete, therefore skip the rename.
-				if _, err := os.Stat(filepath.Join(fm.Path, path)); errors.Is(err, os.ErrNotExist) {
-					log.Println("!")
+				_, statErr := os.Stat(filepath.Join(fm.Path, path))
+				switch {
+				case statErr == nil:
+					// The final file exists, so the temporary file is from an incomplete write - discard it.
+					err = os.Remove(filepath.Join(fm.Path, files[f]))
+					if err != nil {
+						log.Printf("filememory: can not remove %s", filepath.Join(fm.Path, files[f]))
+					}
+				case errors.Is(statErr, os.ErrNotExist):
+					// The final file is missing, so the temporary file holds the newest complete state - adopt it.
 					err = os.Rename(filepath.Join(fm.Path, files[f]), filepath.Join(fm.Path, path))
 					if err != nil {
 						log.Printf("filememory: can not rename %s to %s", filepath.Join(fm.Path, files[f]), filepath.Join(fm.Path, path))
 					}
+				default:
+					// Unclear state - keep the temporary file instead of risking data loss.
+					log.Printf("filememory: can not stat %s, keeping %s", filepath.Join(fm.Path, path), filepath.Join(fm.Path, files[f]))
 				}
-				err = os.Remove(filepath.Join(fm.Path, files[f]))
-				if err != nil {
-					log.Printf("filememory: can not remove %s", filepath.Join(fm.Path, files[f]))
-				}
+			}
+		}
+		if countRepaired > 0 {
+			if err := fm.syncDir(); err != nil {
+				log.Printf("filememory: can not sync directory after repair: %s", err.Error())
 			}
 		}
 		log.Printf("filememory: repaired %d files", countRepaired)
@@ -781,14 +793,19 @@ func (fm *FileMemory) save(ID string) error {
 	// Save poll
 	tmppath := filepath.Join(fm.Path, strings.Join([]string{".", ID}, ""))
 	path := filepath.Join(fm.Path, ID)
+	syncErr := error(nil)
 	{
 		f, err := os.Create(tmppath)
 		if err != nil {
 			// some file error
 			return err
 		}
-		defer f.Close()
-		defer f.Sync()
+		defer func() {
+			if err := f.Sync(); err != nil && syncErr == nil {
+				syncErr = err
+			}
+			f.Close()
+		}()
 
 		enc := gob.NewEncoder(f)
 		err = enc.Encode(&p.Data)
@@ -828,11 +845,36 @@ func (fm *FileMemory) save(ID string) error {
 			return err
 		}
 	}
-	err := os.Remove(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
+	if syncErr != nil {
+		return syncErr
+	}
+	// Make the directory entry of the temporary file durable before the rename,
+	// so that a power loss can never leave neither the old nor the new file.
+	err := fm.syncDir()
+	if err != nil {
 		return err
 	}
+	// Rename atomically replaces the destination file, no prior remove is needed.
 	err = os.Rename(tmppath, path)
+	if err != nil {
+		return err
+	}
+	// Make the rename itself durable.
+	return fm.syncDir()
+}
+
+// syncDir flushes the metadata of the poll directory so that file creations
+// and renames inside it survive a sudden power loss.
+func (fm *FileMemory) syncDir() error {
+	dir, err := os.Open(fm.Path)
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	err = dir.Sync()
+	if err != nil && runtime.GOOS != "windows" {
+		return err
+	}
 	return nil
 }
 
