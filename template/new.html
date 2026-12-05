@@ -476,6 +476,7 @@
     let labelAddDate = {{.Translation.AddDate}};
     let msgInvalidRange = {{.Translation.InvalidDateRange}};
     let msgDeleteDate = {{.Translation.DeleteDateConfirm}};
+    let msgDateExists = {{.Translation.DateAlreadyAdded}};
 
     window.PollGoCalendar = {
       weekdays: [{{.Translation.WeekdayMonday}}, {{.Translation.WeekdayTuesday}}, {{.Translation.WeekdayWednesday}}, {{.Translation.WeekdayThursday}}, {{.Translation.WeekdayFriday}}, {{.Translation.WeekdaySaturday}}, {{.Translation.WeekdaySunday}}],
@@ -735,6 +736,10 @@
       dateBtn.type = "button";
       dateBtn.className = "pollgo-time-confirm-date";
       dateBtn.textContent = labelAddDate;
+      if (timePanelDate && calendarRowForDate(timePanelDate)) {
+        dateBtn.disabled = true;
+        dateBtn.title = msgDateExists;
+      }
       dateBtn.addEventListener("click", function() {
         if (timePanelDate) {
           addCalendarDate(timePanelDate);
@@ -811,8 +816,14 @@
     if (calSingleAdd) {
       calSingleAdd.addEventListener("click", function() {
         let v = calSingle.value;
-        addCalendarDate(v);
-        if (v && calendarApi) { calendarApi.goTo(v); }
+        let msg = document.getElementById("calendar_message");
+        if (v && calendarRowForDate(v)) {
+          msg.textContent = msgDateExists;
+        } else {
+          msg.textContent = "";
+          addCalendarDate(v);
+          if (v && calendarApi) { calendarApi.goTo(v); }
+        }
         calSingle.value = "";
       });
     }
