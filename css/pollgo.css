@@ -302,6 +302,23 @@ pre {
     font-style: italic;
 }
 
+.pollgo-cal-add {
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 0.2rem;
+}
+
+.pollgo-cal-slot-remove {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0 0.2rem;
+    font-size: small;
+}
+
 .pollgo-date-row {
     align-items: flex-start;
 }

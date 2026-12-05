@@ -480,7 +480,9 @@
       weekdays: [{{.Translation.WeekdayMonday}}, {{.Translation.WeekdayTuesday}}, {{.Translation.WeekdayWednesday}}, {{.Translation.WeekdayThursday}}, {{.Translation.WeekdayFriday}}, {{.Translation.WeekdaySaturday}}, {{.Translation.WeekdaySunday}}],
       prevMonth: {{.Translation.PreviousMonth}},
       nextMonth: {{.Translation.NextMonth}},
-      wholeDay: {{.Translation.NoTime}}
+      wholeDay: {{.Translation.NoTime}},
+      addTime: {{.Translation.AddTime}},
+      remove: {{.Translation.Remove}}
     };
 
     let calendarList = document.getElementById("calendar_dates");
@@ -638,18 +640,90 @@
       renumberList(calendarList);
     }
 
-    calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, function(dateStr) {
-      let dates = calendarDates();
-      let found = null;
-      for (let i = 0; i < dates.length; i++) {
-        if (dates[i].date === dateStr) { found = dates[i]; break; }
+    let datePicker = document.createElement("input");
+    datePicker.type = "date";
+    datePicker.style.position = "absolute";
+    datePicker.style.opacity = "0";
+    datePicker.style.pointerEvents = "none";
+    datePicker.setAttribute("aria-label", labelDate);
+    document.getElementById("calendar_poll").appendChild(datePicker);
+    datePicker.addEventListener("change", function() {
+      if (this.value) {
+        addCalendarDate(this.value);
+        if (calendarApi) { calendarApi.goTo(this.value); }
       }
-      if (found) {
-        if (found.times.length === 0 || window.confirm(msgDeleteDate)) {
-          removeCalendarDate(dateStr);
+      this.value = "";
+    });
+    function openDatePickerFor(dateStr) {
+      datePicker.value = dateStr;
+      try {
+        datePicker.showPicker();
+      } catch (e) {
+        datePicker.focus();
+      }
+    }
+
+    let timePicker = document.createElement("input");
+    timePicker.type = "time";
+    timePicker.style.position = "absolute";
+    timePicker.style.opacity = "0";
+    timePicker.style.pointerEvents = "none";
+    timePicker.setAttribute("aria-label", labelTime);
+    document.getElementById("calendar_poll").appendChild(timePicker);
+    let timePickerDate = null;
+    timePicker.addEventListener("change", function() {
+      if (timePickerDate && this.value) {
+        let row = calendarRowForDate(timePickerDate);
+        if (!row) {
+          addCalendarDate(timePickerDate);
+          row = calendarRowForDate(timePickerDate);
         }
-      } else {
-        addCalendarDate(dateStr);
+        if (row) { addCalendarTime(row, this.value); }
+      }
+      timePickerDate = null;
+      this.value = "";
+    });
+    function openTimePickerFor(dateStr) {
+      timePickerDate = dateStr;
+      timePicker.value = "";
+      try {
+        timePicker.showPicker();
+      } catch (e) {
+        timePicker.focus();
+      }
+    }
+
+    calendarApi = pollgoCreateCalendar(document.getElementById("calendar_widget"), calendarDates, {
+      onToggleDay: function(dateStr) {
+        let dates = calendarDates();
+        let found = null;
+        for (let i = 0; i < dates.length; i++) {
+          if (dates[i].date === dateStr) { found = dates[i]; break; }
+        }
+        if (found) {
+          if (found.times.length === 0 || window.confirm(msgDeleteDate)) {
+            removeCalendarDate(dateStr);
+          }
+        }
+      },
+      onAddDay: function(dateStr) {
+        openDatePickerFor(dateStr);
+      },
+      onAddTime: function(dateStr) {
+        openTimePickerFor(dateStr);
+      },
+      onRemoveTime: function(dateStr, timeStr) {
+        let row = calendarRowForDate(dateStr);
+        if (!row) { return; }
+        let timeRows = row.querySelectorAll(".pollgo-time-row");
+        for (let i = 0; i < timeRows.length; i++) {
+          let inp = timeRows[i].querySelector("input");
+          if (inp && inp.value === timeStr) {
+            timeRows[i].remove();
+            break;
+          }
+        }
+        renumberList(calendarList);
       }
     });
 
