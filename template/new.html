@@ -43,7 +43,6 @@
       <label><input type="radio" id="select_opinion" name="select" value="opinion"> {{.Translation.OpinionPoll}}</label>
       <details class="pollgo-expert">
         <summary>{{.Translation.ExpertOptions}}</summary>
-        <label><input type="radio" id="select_date" name="select" value="date"> {{.Translation.AppointmentPoll}}</label>
         <label><input type="radio" id="select_config" name="select" value="config"> {{.Translation.LoadConfiguration}}</label>
       </details>
     </div>
@@ -115,76 +114,6 @@
         <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_normal" name="dsgvo" required data-dsgvo-for="normal_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
         <p id="normal_message" class="pollgo-message" role="status"></p>
         <button type="button" id="normal_submit" class="pollgo-submit" data-form="new_normal" data-message="normal_message"{{if .HasPassword}} data-auth="normal_user,normal_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="odd pollgo-panel" id="date_poll" hidden>
-    <h2>{{.Translation.AppointmentPoll}}</h2>
-    <form id="new_date" method="POST">
-      <input type="hidden" name="type" value="date">
-      <input id="date_timeanswer" type="hidden" name="timeanswer" value="1">
-
-      <fieldset>
-        <legend>{{.Translation.Description}}</legend>
-        <textarea class="pollgo-description" id="textarea_date" name="description" rows="5" placeholder="{{.Translation.Description}}" maxlength="100000"></textarea>
-      </fieldset>
-
-      <fieldset>
-        <legend>{{.Translation.StartDate}} / {{.Translation.EndDate}}</legend>
-        <div class="pollgo-dates">
-          <label for="start">{{.Translation.StartDate}}:</label>
-          <input type="date" id="start" name="start" required>
-          <label for="end">{{.Translation.EndDate}}:</label>
-          <input type="date" id="end" name="end" required>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{{.Translation.Weekdays}}</legend>
-        <div class="pollgo-chips">
-          <label><input type="checkbox" id="mo" name="mo"> {{.Translation.WeekdayMonday}}</label>
-          <label><input type="checkbox" id="tu" name="tu"> {{.Translation.WeekdayTuesday}}</label>
-          <label><input type="checkbox" id="we" name="we"> {{.Translation.WeekdayWednesday}}</label>
-          <label><input type="checkbox" id="th" name="th"> {{.Translation.WeekdayThursday}}</label>
-          <label><input type="checkbox" id="fr" name="fr"> {{.Translation.WeekdayFriday}}</label>
-          <label><input type="checkbox" id="sa" name="sa"> {{.Translation.WeekdaySaturday}}</label>
-          <label><input type="checkbox" id="su" name="su"> {{.Translation.WeekdaySunday}}</label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{{.Translation.Time}}</legend>
-        <div id="date_times" data-count="date_timeanswer">
-          <div class="pollgo-row">
-            <input type="time" data-prefix="time" id="time1" name="time1" aria-label="{{.Translation.Time}}">
-            <button type="button" class="pollgo-remove" aria-label="{{.Translation.Remove}}">&#10005;</button>
-          </div>
-        </div>
-        <div class="pollgo-add-row">
-          <label for="count_date_times">{{.Translation.NumberToAdd}}:</label>
-          <input type="number" id="count_date_times" class="pollgo-count" min="1" max="100" value="1">
-          <button type="button" class="pollgo-add" data-list="date_times" data-count-input="count_date_times">+ {{.Translation.AddTime}}</button>
-        </div>
-        <p><label class="pollgo-notime"><input type="checkbox" id="notime" name="notime"> <span>{{.Translation.NoTime}}</span></label></p>
-      </fieldset>
-
-      {{if .HasPassword}}
-      <fieldset>
-        <legend>{{.Translation.Username}} / {{.Translation.Password}}</legend>
-        <div class="pollgo-credentials">
-          <label for="date_user">{{.Translation.Username}}:</label>
-          <input type="text" id="date_user" name="user" maxlength="500" required>
-          <label for="date_pw">{{.Translation.Password}}:</label>
-          <input type="password" id="date_pw" name="pw" maxlength="500" required>
-        </div>
-      </fieldset>
-      {{end}}
-
-      <div class="pollgo-submit-area">
-        <label class="pollgo-dsgvo"><input type="checkbox" id="dsgvo_date" name="dsgvo" required data-dsgvo-for="date_submit"> <span>{{.Translation.AcceptPrivacyPolicy}}</span></label>
-        <p id="date_message" class="pollgo-message" role="status"></p>
-        <button type="button" id="date_submit" class="pollgo-submit" data-form="new_date" data-message="date_message"{{if .HasPassword}} data-auth="date_user,date_pw"{{end}} disabled>{{$.Translation.CreatePoll}}</button>
       </div>
     </form>
   </div>
@@ -333,7 +262,7 @@
     let msgAuthFailure = {{.Translation.AuthentificationFailure}};
     let msgError = {{.Translation.ErrorOccured}};
 
-    let pollSections = ["normal_poll", "date_poll", "opinion_poll", "calendar_poll", "config_poll"];
+    let pollSections = ["normal_poll", "opinion_poll", "calendar_poll", "config_poll"];
     let selectRadios = document.querySelectorAll('input[name="select"]');
     for (let i = 0; i < selectRadios.length; i++) {
       selectRadios[i].addEventListener("change", function() {

@@ -51,7 +51,6 @@ type Translation struct {
 	PrivacyPolicy              string
 	NewPoll                    string
 	NormalPoll                 string
-	AppointmentPoll            string
 	CalendarPoll               string
 	Dates                      string
 	AddDate                    string
