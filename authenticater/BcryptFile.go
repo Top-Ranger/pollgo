@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/Top-Ranger/pollgo/helper"
 	"github.com/Top-Ranger/pollgo/registry"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -33,6 +34,9 @@ import (
 // All entries must be in plain text. The hash must be a base64 encoded password. Can be generated using tools like bcrypt_password_hash (https://github.com/Top-Ranger/bcrypt_password_hash).
 type BcryptFile struct {
 	users map[string][]byte
+	// dummyHash is compared against when the user is unknown, so that the
+	// response time does not reveal whether the user exists.
+	dummyHash []byte
 }
 
 func init() {
@@ -65,6 +69,11 @@ func (bf *BcryptFile) LoadConfig(b []byte) error {
 		}
 		bf.users[data[i][0]] = decoded
 	}
+	dummy, err := bcrypt.GenerateFromPassword([]byte(helper.GetRandomString()), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	bf.dummyHash = dummy
 	return nil
 }
 
@@ -72,10 +81,11 @@ func (bf *BcryptFile) LoadConfig(b []byte) error {
 func (bf *BcryptFile) Authenticate(user, password string) (bool, error) {
 	pw, ok := bf.users[user]
 	if !ok {
-		return false, nil
+		// Compare against a dummy hash anyway to avoid leaking user existence via timing
+		pw = bf.dummyHash
 	}
 	if err := bcrypt.CompareHashAndPassword(pw, []byte(password)); err == nil {
-		return true, nil
+		return ok, nil
 	}
 	return false, nil
 }

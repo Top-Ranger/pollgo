@@ -25,6 +25,10 @@ A sample configration can be found at 'config.json'.
 To create a poll, simply browse to the future location of the poll.
 No seperate creation is needed.
 
+Security note: if AuthenticationEnabled is false, anyone who knows a poll URL
+can also delete that poll - the URL is the only secret. Enable authentication
+and set OnlyCreatorCanDelete if polls must be protected against deletion.
+
 PollGo! is licenced under Apache-2.0.
 
 ++++++++++++++++++++++++++++++++++++++++++++

@@ -125,8 +125,16 @@ func init() {
 	}
 }
 
-func sanitiseKey(key string) string {
-	return template.HTMLEscapeString(key)
+// answerCookieState checks whether the request carries a cookie named answerID
+// whose value matches change. It returns whether such a cookie was found and
+// whether it is valid.
+func answerCookieState(r *http.Request, change, answerID string) (found bool, valid bool) {
+	for _, c := range r.Cookies() {
+		if c.Name == answerID {
+			return true, subtle.ConstantTimeCompare([]byte(change), []byte(c.Value)) == 1
+		}
+	}
+	return false, false
 }
 
 // VerifyPollConfig will verify whether the configuration of the poll is valid.
@@ -306,24 +314,11 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					textTemplate.Execute(rw, t)
 					return
 				}
-				cookies := r.Cookies()
-				found := false
-				for i := range cookies {
-					if cookies[i].Name == answerID {
-						if subtle.ConstantTimeCompare([]byte(change), []byte(cookies[i].Value)) == 0 {
-							if config.LogFailedLogin {
-								log.Printf("Failed authentication from %s", GetRealIP(r))
-							}
-							rw.WriteHeader(http.StatusForbidden)
-							t := textTemplateStruct{"403 Forbidden", GetDefaultTranslation(), config.ServerPath}
-							textTemplate.Execute(rw, t)
-							return
-						}
-						found = true
+				found, valid := answerCookieState(r, change, answerID)
+				if !found || !valid {
+					if found && config.LogFailedLogin {
+						log.Printf("Failed authentication from %s", GetRealIP(r))
 					}
-				}
-
-				if !found {
 					rw.WriteHeader(http.StatusForbidden)
 					t := textTemplateStruct{"403 Forbidden", GetDefaultTranslation(), config.ServerPath}
 					textTemplate.Execute(rw, t)
@@ -406,24 +401,11 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					textTemplate.Execute(rw, t)
 					return
 				}
-				cookies := r.Cookies()
-				found := false
-				for i := range cookies {
-					if cookies[i].Name == answerID {
-						if subtle.ConstantTimeCompare([]byte(change), []byte(cookies[i].Value)) == 0 {
-							if config.LogFailedLogin {
-								log.Printf("Failed authentication from %s", GetRealIP(r))
-							}
-							rw.WriteHeader(http.StatusForbidden)
-							t := textTemplateStruct{"403 Forbidden", GetDefaultTranslation(), config.ServerPath}
-							textTemplate.Execute(rw, t)
-							return
-						}
-						found = true
+				found, valid := answerCookieState(r, change, answerID)
+				if !found || !valid {
+					if found && config.LogFailedLogin {
+						log.Printf("Failed authentication from %s", GetRealIP(r))
 					}
-				}
-
-				if !found {
 					rw.WriteHeader(http.StatusForbidden)
 					t := textTemplateStruct{"403 Forbidden", GetDefaultTranslation(), config.ServerPath}
 					textTemplate.Execute(rw, t)
@@ -877,7 +859,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if a != "" {
 				// Answer requested
 				td := answerTemplateStruct{
-					Key:          sanitiseKey(key),
+					Key:          key,
 					EditID:       r.Form.Get("answerID"),
 					AnswerOption: p.AnswerOption,
 					Questions:    p.Questions,
@@ -890,12 +872,22 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				}
 
 				if td.EditID != "" {
+					change, err := safe.GetChange(key, td.EditID)
+					if err != nil {
+						internalServerError(rw, err)
+						return
+					}
+					if _, valid := answerCookieState(r, change, td.EditID); change == "" || !valid {
+						rw.WriteHeader(http.StatusForbidden)
+						t := textTemplateStruct{"403 Forbidden", GetDefaultTranslation(), config.ServerPath}
+						textTemplate.Execute(rw, t)
+						return
+					}
+
 					r, n, c, err := safe.GetSinglePollResult(key, td.EditID)
 					if err != nil {
-						if err != nil {
-							internalServerError(rw, err)
-							return
-						}
+						internalServerError(rw, err)
+						return
 					}
 
 					td.Name = n
@@ -926,7 +918,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			// Verify data
 			if len(r) != len(n) {
 				rw.WriteHeader(http.StatusInternalServerError)
-				log.Printf("Poll.HandleRequest (%s):  len(r) != len(n)", key)
+				log.Printf("Poll.HandleRequest (%q):  len(r) != len(n)", key)
 				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
@@ -934,7 +926,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 			if len(r) != len(c) {
 				rw.WriteHeader(http.StatusInternalServerError)
-				log.Printf("Poll.HandleRequest (%s):  len(r) != len(C)", key)
+				log.Printf("Poll.HandleRequest (%q):  len(r) != len(C)", key)
 				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
@@ -942,7 +934,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 			if len(r) != len(aid) {
 				rw.WriteHeader(http.StatusInternalServerError)
-				log.Printf("Poll.HandleRequest (%s):  len(r) != len(aid)", key)
+				log.Printf("Poll.HandleRequest (%q):  len(r) != len(aid)", key)
 				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
@@ -951,7 +943,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			for i := range r {
 				if len(r[i]) != len(p.Questions) {
 					rw.WriteHeader(http.StatusInternalServerError)
-					log.Printf("Poll.HandleRequest (%s):  len(r[%d]) != len(p.Questions)", key, i)
+					log.Printf("Poll.HandleRequest (%q):  len(r[%d]) != len(p.Questions)", key, i)
 					t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 					textTemplate.Execute(rw, t)
 					return
@@ -959,7 +951,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			}
 
 			td := pollTemplateStruct{
-				Key:             sanitiseKey(key),
+				Key:             key,
 				Questions:       p.Questions,
 				Answers:         make([][][]string, len(n)),
 				AnswerWhiteFont: make([][]bool, len(n)),
@@ -989,7 +981,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 						f, err := strconv.ParseFloat(p.AnswerOption[r[i][a]][1], 64)
 						if err != nil {
 							f = 0.0
-							log.Printf("Poll.HandleRequest (%s): strconv.ParseFloat(p.AnswerOption[r[%d][%d]][1], 64) %s", key, i, a, err.Error())
+							log.Printf("Poll.HandleRequest (%q): strconv.ParseFloat(p.AnswerOption[r[%d][%d]][1], 64) %s", key, i, a, err.Error())
 						}
 						td.Points[a] += f
 						col, err := colors.ParseHEX(p.AnswerOption[r[i][a]][2])
@@ -998,7 +990,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 						}
 					} else {
 						// Something is wrong
-						log.Printf("Poll.HandleRequest (%s):  r[%d][%d] < len(p.AnswerOption)", key, i, a)
+						log.Printf("Poll.HandleRequest (%q):  r[%d][%d] < len(p.AnswerOption)", key, i, a)
 						answer[a] = []string{"error", "#ffffff"}
 					}
 				}
@@ -1022,7 +1014,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 		}
 		// This is a new poll
 		td := newTemplateStruct{
-			Key:         sanitiseKey(key),
+			Key:         key,
 			HasPassword: config.AuthenticationEnabled,
 			Translation: GetDefaultTranslation(),
 			ServerPath:  config.ServerPath,
@@ -1032,6 +1024,8 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			log.Printf("Poll.HandleRequest.new: %s", err.Error())
 		}
 		return
+	default:
+		rw.WriteHeader(http.StatusMethodNotAllowed)
 	}
 }
 
