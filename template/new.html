@@ -691,6 +691,14 @@
       timePanelDate = dateStr;
       buildTimePanel();
       placePanelNearCalendar();
+      let cols = timePanel.querySelectorAll(".pollgo-time-col");
+      for (let i = 0; i < cols.length; i++) {
+        let sel = cols[i].querySelector(".pollgo-time-option-sel");
+        if (sel) {
+          let relTop = sel.offsetTop - cols[i].offsetTop;
+          cols[i].scrollTop = Math.max(0, relTop - (cols[i].clientHeight - sel.clientHeight) / 2);
+        }
+      }
     }
 
     document.addEventListener("click", function(e) {
