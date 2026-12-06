@@ -86,6 +86,14 @@ var pollTemplate *template.Template
 var answerTemplate *template.Template
 var newTemplate *template.Template
 
+const (
+	maxDescriptionLength = 100000
+	maxQuestionLength    = 500
+	maxAnswerTextLength  = 500
+	maxNameLength        = 150
+	maxCommentLength     = 150
+)
+
 var deleteTemplate = template.Must(template.New("poll").Parse(`
 <script>
 try {
@@ -143,6 +151,26 @@ func VerifyPollConfig(p Poll) bool {
 		return false
 	}
 
+	if len(p.Questions) > config.MaxNumberQuestions || len(p.AnswerOption) > config.MaxNumberQuestions {
+		return false
+	}
+
+	if len(p.Description) > maxDescriptionLength {
+		return false
+	}
+
+	for i := range p.Questions {
+		if len(p.Questions[i]) > maxQuestionLength {
+			return false
+		}
+	}
+
+	for i := range p.AnswerOption {
+		if len(p.AnswerOption[i][0]) > maxAnswerTextLength {
+			return false
+		}
+	}
+
 	return true
 }
 
@@ -178,9 +206,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			// This is an existing poll
 			err := r.ParseForm()
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-				textTemplate.Execute(rw, t)
+				internalServerError(rw, err)
 				return
 			}
 
@@ -198,9 +224,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					}
 					correct, err := authenticater.Authenticate(user, pw)
 					if err != nil {
-						rw.WriteHeader(http.StatusInternalServerError)
-						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-						textTemplate.Execute(rw, t)
+						internalServerError(rw, err)
 						return
 					}
 					if !correct {
@@ -219,9 +243,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					user := r.Form.Get("user") // is already authenticated
 					creator, err := safe.GetPollCreator(key)
 					if err != nil {
-						rw.WriteHeader(http.StatusInternalServerError)
-						t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-						textTemplate.Execute(rw, t)
+						internalServerError(rw, err)
 						return
 					}
 					if creator != "" && user != creator { // Also allow if creator is not set (e.g. old poll or poll created without authentification)
@@ -236,30 +258,22 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				p.Deleted = true
 				b, err := p.ExportPoll()
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				err = safe.SavePollConfig(key, b)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				err = safe.MarkPollDeleted(key)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				err = safe.SavePollCreator(key, "") // We don't need the creator any longer
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				http.Redirect(rw, r, fmt.Sprintf("/%s", key), http.StatusSeeOther)
@@ -269,9 +283,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if r.Form.Get("exportConfig") == "true" {
 				b, err := p.ExportPoll()
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				rw.Write(b)
@@ -285,9 +297,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 				change, err := safe.GetChange(key, answerID)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				if change == "" {
@@ -322,9 +332,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 				err = safe.DeleteAnswer(key, answerID)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 
@@ -352,6 +360,13 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				return
 			}
 
+			if len(r.Form.Get("name")) > maxNameLength || len(r.Form.Get("comment")) > maxCommentLength {
+				rw.WriteHeader(http.StatusBadRequest)
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
+				textTemplate.Execute(rw, t)
+				return
+			}
+
 			results := make([]int, len(p.Questions))
 			for i := range p.Questions {
 				a := r.Form.Get(strconv.Itoa(i))
@@ -362,7 +377,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					textTemplate.Execute(rw, t)
 					return
 				}
-				if ai >= len(p.AnswerOption) {
+				if ai < 0 || ai >= len(p.AnswerOption) {
 					rw.WriteHeader(http.StatusBadRequest)
 					t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
 					textTemplate.Execute(rw, t)
@@ -376,17 +391,13 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if answerID == "" {
 				answerID, err = safe.SavePollResult(key, r.Form.Get("name"), r.Form.Get("comment"), results, change)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 			} else {
 				change, err = safe.GetChange(key, answerID)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 				if change == "" {
@@ -421,9 +432,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 				err := safe.OverwritePollResult(key, answerID, r.Form.Get("name"), r.Form.Get("comment"), results, change)
 				if err != nil {
-					rw.WriteHeader(http.StatusInternalServerError)
-					t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-					textTemplate.Execute(rw, t)
+					internalServerError(rw, err)
 					return
 				}
 			}
@@ -452,9 +461,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 		err := r.ParseForm()
 		if err != nil {
-			rw.WriteHeader(http.StatusInternalServerError)
-			t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-			textTemplate.Execute(rw, t)
+			internalServerError(rw, err)
 			return
 		}
 		// Test password first
@@ -468,9 +475,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			}
 			correct, err := authenticater.Authenticate(user, pw)
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-				textTemplate.Execute(rw, t)
+				internalServerError(rw, err)
 				return
 			}
 			if !correct {
@@ -502,8 +507,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			searchuntil, err := strconv.Atoi(r.Form.Get("normalanswer"))
 			if err != nil {
 				rw.WriteHeader(http.StatusBadRequest)
-				tl := GetDefaultTranslation()
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), tl, config.ServerPath}
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -539,8 +543,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			searchuntil, err = strconv.Atoi(r.Form.Get("normalansweroption"))
 			if err != nil {
 				rw.WriteHeader(http.StatusBadRequest)
-				tl := GetDefaultTranslation()
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), tl, config.ServerPath}
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -604,8 +607,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			searchuntil, err := strconv.Atoi(r.Form.Get("opinionitem"))
 			if err != nil {
 				rw.WriteHeader(http.StatusBadRequest)
-				tl := GetDefaultTranslation()
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), tl, config.ServerPath}
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -661,7 +663,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			searchuntil, err := strconv.Atoi(r.Form.Get("calendardate"))
 			if err != nil {
 				rw.WriteHeader(http.StatusBadRequest)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
+				t := textTemplateStruct{"400 Bad Request", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -832,16 +834,12 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 		}
 		b, err := p.ExportPoll()
 		if err != nil {
-			rw.WriteHeader(http.StatusInternalServerError)
-			t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-			textTemplate.Execute(rw, t)
+			internalServerError(rw, err)
 			return
 		}
 		err = safe.SavePollConfig(key, b)
 		if err != nil {
-			rw.WriteHeader(http.StatusInternalServerError)
-			t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-			textTemplate.Execute(rw, t)
+			internalServerError(rw, err)
 			return
 		}
 		creator := ""
@@ -849,9 +847,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			creator = r.Form.Get("user") // is already authenticated
 			err := safe.SavePollCreator(key, creator)
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-				textTemplate.Execute(rw, t)
+				internalServerError(rw, err)
 				return
 			}
 		}
@@ -874,9 +870,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			// This is an existing poll
 			err := r.ParseForm()
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-				textTemplate.Execute(rw, t)
+				internalServerError(rw, err)
 				return
 			}
 			a := r.Form.Get("answer")
@@ -899,9 +893,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 					r, n, c, err := safe.GetSinglePollResult(key, td.EditID)
 					if err != nil {
 						if err != nil {
-							rw.WriteHeader(http.StatusInternalServerError)
-							t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-							textTemplate.Execute(rw, t)
+							internalServerError(rw, err)
 							return
 						}
 					}
@@ -927,9 +919,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 
 			r, n, c, aid, err := safe.GetPollResult(key)
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-				textTemplate.Execute(rw, t)
+				internalServerError(rw, err)
 				return
 			}
 
@@ -937,7 +927,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if len(r) != len(n) {
 				rw.WriteHeader(http.StatusInternalServerError)
 				log.Printf("Poll.HandleRequest (%s):  len(r) != len(n)", key)
-				t := textTemplateStruct{"len(r) != len(n)", GetDefaultTranslation(), config.ServerPath}
+				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -945,7 +935,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if len(r) != len(c) {
 				rw.WriteHeader(http.StatusInternalServerError)
 				log.Printf("Poll.HandleRequest (%s):  len(r) != len(C)", key)
-				t := textTemplateStruct{"len(r) != len(C)", GetDefaultTranslation(), config.ServerPath}
+				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -953,7 +943,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 			if len(r) != len(aid) {
 				rw.WriteHeader(http.StatusInternalServerError)
 				log.Printf("Poll.HandleRequest (%s):  len(r) != len(aid)", key)
-				t := textTemplateStruct{"len(r) != len(aid)", GetDefaultTranslation(), config.ServerPath}
+				t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 				textTemplate.Execute(rw, t)
 				return
 			}
@@ -962,7 +952,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				if len(r[i]) != len(p.Questions) {
 					rw.WriteHeader(http.StatusInternalServerError)
 					log.Printf("Poll.HandleRequest (%s):  len(r[%d]) != len(p.Questions)", key, i)
-					t := textTemplateStruct{"len(r[i]) != len(p.Questions)", GetDefaultTranslation(), config.ServerPath}
+					t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 					textTemplate.Execute(rw, t)
 					return
 				}
@@ -994,7 +984,7 @@ func (p *Poll) HandleRequest(rw http.ResponseWriter, r *http.Request, key string
 				answer := make([][]string, len(p.Questions))
 				whitefont := make([]bool, len(p.Questions))
 				for a := range r[i] {
-					if r[i][a] < len(p.AnswerOption) {
+					if r[i][a] >= 0 && r[i][a] < len(p.AnswerOption) {
 						answer[a] = []string{p.AnswerOption[r[i][a]][0], p.AnswerOption[r[i][a]][2]}
 						f, err := strconv.ParseFloat(p.AnswerOption[r[i][a]][1], 64)
 						if err != nil {

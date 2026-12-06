@@ -16,6 +16,7 @@
 package authenticater
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 
@@ -25,13 +26,18 @@ import (
 
 // PlainFile is a simple Authenticater which takes a file cpontaining a two dimensional JSON Array as a configuration.
 // [
-//     ["user1", "password1"],
-//     ["user2", "password2"]
+//
+//	["user1", "password1"],
+//	["user2", "password2"]
+//
 // ]
 // A username can only be specified once.
 // All entries must be in plain text
 type PlainFile struct {
 	users map[string]string
+	// dummyHash is compared against when the user is unknown, so that the
+	// response time does not reveal whether the user exists.
+	dummyHash string
 }
 
 func init() {
@@ -59,6 +65,7 @@ func (p *PlainFile) LoadConfig(b []byte) error {
 		}
 		p.users[data[i][0]] = helper.EncodePassword(data[i][1])
 	}
+	p.dummyHash = helper.EncodePassword(helper.GetRandomString())
 	return nil
 }
 
@@ -66,10 +73,11 @@ func (p *PlainFile) LoadConfig(b []byte) error {
 func (p *PlainFile) Authenticate(user, password string) (bool, error) {
 	pw, ok := p.users[user]
 	if !ok {
-		return false, nil
+		// Hash anyway and compare against a dummy to avoid leaking user existence via timing
+		pw = p.dummyHash
 	}
-	if pw == helper.EncodePassword(password) {
-		return true, nil
+	if subtle.ConstantTimeCompare([]byte(pw), []byte(helper.EncodePassword(password))) == 1 {
+		return ok, nil
 	}
 	return false, nil
 }

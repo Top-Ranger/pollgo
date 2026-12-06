@@ -248,6 +248,14 @@ func initialiseServer() error {
 	return nil
 }
 
+// internalServerError logs the error server-side and answers the client with a generic 500 page.
+func internalServerError(rw http.ResponseWriter, err error) {
+	log.Printf("server: internal error: %s", err)
+	rw.WriteHeader(http.StatusInternalServerError)
+	t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
+	textTemplate.Execute(rw, t)
+}
+
 func rootHandle(rw http.ResponseWriter, r *http.Request) {
 	// Is this a check password request?
 	if r.Method == http.MethodPut {
@@ -255,8 +263,7 @@ func rootHandle(rw http.ResponseWriter, r *http.Request) {
 		if config.AuthenticationEnabled {
 			err := r.ParseMultipartForm(10000000) // 10 MB
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				rw.Write([]byte(err.Error()))
+				internalServerError(rw, err)
 				return
 			}
 
@@ -267,8 +274,7 @@ func rootHandle(rw http.ResponseWriter, r *http.Request) {
 			}
 			correct, err := authenticater.Authenticate(user, pw)
 			if err != nil {
-				rw.WriteHeader(http.StatusInternalServerError)
-				rw.Write([]byte(err.Error()))
+				internalServerError(rw, err)
 				return
 			}
 			if !correct {
@@ -316,17 +322,13 @@ func rootHandle(rw http.ResponseWriter, r *http.Request) {
 
 	c, err := safe.GetPollConfig(key)
 	if err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-		t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-		textTemplate.Execute(rw, t)
+		internalServerError(rw, err)
 		return
 	}
 
 	p, err := LoadPoll(c)
 	if err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-		t := textTemplateStruct{template.HTML(template.HTMLEscapeString(err.Error())), GetDefaultTranslation(), config.ServerPath}
-		textTemplate.Execute(rw, t)
+		internalServerError(rw, err)
 		return
 	}
 	p.HandleRequest(rw, r, key)
