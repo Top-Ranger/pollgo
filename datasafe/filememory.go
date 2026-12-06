@@ -54,6 +54,9 @@ var ErrFileMemoryNotActive = errors.New("filememory was not activated")
 // ErrFileMemoryInvalidID is an error which is returned if ID is invalid
 var ErrFileMemoryInvalidID = errors.New("filememory got invalid ID")
 
+// FileMemoryMaxLengthID is the maximum supported poll id length
+const FileMemoryMaxLengthID = 500
+
 // FileMemoryName contains the name of the DataSafe
 const FileMemoryName = "FileMemory"
 
@@ -102,6 +105,9 @@ type FileMemoryPollResult struct {
 }
 
 func (fm FileMemory) getInternalID(ID string) (string, error) {
+	if len(ID) > FileMemoryMaxLengthID {
+		return "", ErrFileMemoryInvalidID
+	}
 	// ﷐
 	if strings.Contains(ID, "﷐") || strings.HasPrefix(ID, ".") {
 		return "", ErrFileMemoryInvalidID

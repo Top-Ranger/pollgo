@@ -124,7 +124,14 @@ func initialiseServer() error {
 	if serverStarted {
 		return nil
 	}
-	server = http.Server{Addr: config.Address}
+	server = http.Server{
+		Addr:              config.Address,
+		ReadHeaderTimeout: 30 * time.Second,
+		ReadTimeout:       5 * time.Minute,
+		WriteTimeout:      5 * time.Minute,
+		IdleTimeout:       5 * time.Minute,
+		MaxHeaderBytes:    1 << 20,
+	}
 
 	// Do setup
 	rootPath = strings.Join([]string{config.ServerPath, "/"}, "")
@@ -250,7 +257,7 @@ func initialiseServer() error {
 
 // internalServerError logs the error server-side and answers the client with a generic 500 page.
 func internalServerError(rw http.ResponseWriter, err error) {
-	log.Printf("server: internal error: %s", err)
+	log.Printf("server: internal error: %q", err)
 	rw.WriteHeader(http.StatusInternalServerError)
 	t := textTemplateStruct{"500 Internal Server Error", GetDefaultTranslation(), config.ServerPath}
 	textTemplate.Execute(rw, t)
