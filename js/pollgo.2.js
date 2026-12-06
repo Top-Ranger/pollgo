@@ -21,7 +21,8 @@
 //   onRemoveTime(dateStr, timeStr) // the x of a slot was clicked
 // }
 // Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
-// prevMonth, nextMonth, wholeDay, addTime, remove } customises labels.
+// prevMonth, nextMonth, wholeDay, addTime, remove, calendarWeek } customises labels.
+// calendarWeek is the label of the ISO 8601 week-number column (e.g. "KW").
 // Returns an object with refresh() and goTo(dateStr).
 function pollgoCreateCalendar(container, getSelected, handlers) {
     if (!container) {
@@ -36,6 +37,7 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
     let wholeDayLabel = cfg.wholeDay || "whole day";
     let addTimeLabel = cfg.addTime || "Add time";
     let removeLabel = cfg.remove || "Remove";
+    let weekLabel = cfg.calendarWeek || "KW";
 
     let today = new Date();
     let todayStr = pollgoFormatDate(today);
@@ -46,6 +48,18 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         let m = ("0" + (d.getMonth() + 1)).slice(-2);
         let day = ("0" + d.getDate()).slice(-2);
         return d.getFullYear() + "-" + m + "-" + day;
+    }
+
+    // ISO 8601 week number: week 1 is the week containing the 4th of January,
+    // i.e. the week whose Thursday falls in the new year.
+    function pollgoIsoWeekNumber(date) {
+        let d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        let dayNum = (d.getUTCDay() + 6) % 7; // Monday = 0 ... Sunday = 6
+        d.setUTCDate(d.getUTCDate() - dayNum + 3); // Thursday of the same week
+        let firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+        let firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+        firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+        return 1 + Math.round((d - firstThursday) / (7 * 24 * 60 * 60 * 1000));
     }
 
     function render() {
@@ -95,6 +109,10 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         table.className = "pollgo-cal";
         let thead = document.createElement("thead");
         let headRow = document.createElement("tr");
+        let weekTh = document.createElement("th");
+        weekTh.className = "pollgo-cal-week";
+        weekTh.textContent = weekLabel;
+        headRow.appendChild(weekTh);
         for (let i = 0; i < 7; i++) {
             let th = document.createElement("th");
             th.textContent = weekdays[i];
@@ -110,6 +128,10 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         let day = 1;
         for (let w = 0; w < 6; w++) {
             let tr = document.createElement("tr");
+            let weekTd = document.createElement("td");
+            weekTd.className = "pollgo-cal-week";
+            weekTd.textContent = pollgoIsoWeekNumber(new Date(viewYear, viewMonth, 1 - offset + w * 7));
+            tr.appendChild(weekTd);
             for (let dow = 0; dow < 7; dow++) {
                 let td = document.createElement("td");
                 td.className = "centre";
