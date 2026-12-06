@@ -39,6 +39,18 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
     let removeLabel = cfg.remove || "Remove";
     let weekLabel = cfg.calendarWeek || "KW";
 
+    // Short weekday labels for the narrow header cells (2024-01-01 was a
+    // Monday); falls back to the full names if localization is unavailable.
+    let shortWeekdays = [];
+    for (let i = 0; i < 7; i++) {
+        let s = "";
+        try {
+            s = new Date(2024, 0, 1 + i).toLocaleDateString(document.documentElement.lang || "en", { weekday: "short" });
+        } catch (e) {
+        }
+        shortWeekdays.push(s || weekdays[i]);
+    }
+
     let today = new Date();
     let todayStr = pollgoFormatDate(today);
     let viewYear = today.getFullYear();
@@ -115,7 +127,8 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         headRow.appendChild(weekTh);
         for (let i = 0; i < 7; i++) {
             let th = document.createElement("th");
-            th.textContent = weekdays[i];
+            th.textContent = shortWeekdays[i];
+            th.title = weekdays[i];
             headRow.appendChild(th);
         }
         thead.appendChild(headRow);
