@@ -195,7 +195,17 @@ func (fm *FileMemory) GetPollResult(pollID string) ([][]int, []string, []string,
 	p := fm.memory[pollID]
 	p.LastAccess = time.Now()
 	fm.memory[pollID] = p
-	return p.Data, p.Names, p.Comments, p.IDs, nil
+
+	// Return copies: the stored slices must not be shared with the caller,
+	// as concurrent writes would race with the caller reading them.
+	data := make([][]int, len(p.Data))
+	for i := range p.Data {
+		data[i] = append([]int(nil), p.Data[i]...)
+	}
+	names := append([]string(nil), p.Names...)
+	comments := append([]string(nil), p.Comments...)
+	ids := append([]string(nil), p.IDs...)
+	return data, names, comments, ids, nil
 }
 
 // GetSinglePollResult returns a single results of a poll identified by ID.
@@ -221,7 +231,7 @@ func (fm *FileMemory) GetSinglePollResult(pollID, answerID string) ([]int, strin
 		if p.IDs[i] == answerID {
 			p.LastAccess = time.Now()
 			fm.memory[pollID] = p
-			return p.Data[i], p.Names[i], p.Comments[i], nil
+			return append([]int(nil), p.Data[i]...), p.Names[i], p.Comments[i], nil
 		}
 	}
 
