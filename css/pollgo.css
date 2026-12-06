@@ -293,10 +293,11 @@ pre {
 .pollgo-cal th {
     padding-left: 2px;
     padding-right: 2px;
+    overflow-wrap: break-word;
 }
 
 .pollgo-cal th.pollgo-cal-week {
-    width: 2.4rem;
+    width: 2rem;
     font-size: small;
 }
 
