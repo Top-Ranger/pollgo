@@ -30,6 +30,7 @@
     "AddDateRange": "Datumsbereich hinzuf\u00fcgen",
     "PreviousMonth": "Vorheriger Monat",
     "NextMonth": "N\u00e4chster Monat",
+    "SelectMonthYear": "Monat und Jahr ausw\u00e4hlen",
     "InvalidDateRange": "Anfangsdatum muss vor oder gleich dem Enddatum liegen",
     "DeleteDateConfirm": "Dieses Datum inklusive aller Uhrzeiten l\u00f6schen?",
     "DateAlreadyAdded": "Dieses Datum ist bereits hinzugef\u00fcgt",

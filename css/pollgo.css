@@ -284,6 +284,62 @@ pre {
     margin: 0.4rem 0;
 }
 
+.pollgo-cal-title {
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+}
+
+.pollgo-cal-title:hover {
+    background-color: var(--primary-colour-light);
+}
+
+.pollgo-cal-picker {
+    border: 1px solid var(--contra-dark);
+    border-radius: 0.3rem;
+    padding: 0.4rem;
+    max-width: 30rem;
+    background-color: #FFFFFF;
+}
+
+.pollgo-cal-picker-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin-bottom: 0.4rem;
+}
+
+.pollgo-cal-picker-year,
+.pollgo-cal-picker-month {
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.2rem;
+}
+
+.pollgo-cal-picker-year:hover,
+.pollgo-cal-picker-month:hover {
+    background-color: var(--primary-colour-light);
+}
+
+.pollgo-cal-picker-sel {
+    background-color: var(--primary-colour-light);
+    border: 2px solid var(--primary-colour);
+    font-weight: bold;
+}
+
+.pollgo-cal-picker-months {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.2rem;
+}
+
 .pollgo-cal {
     width: 100%;
     max-width: 30rem;
