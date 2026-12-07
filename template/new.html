@@ -270,15 +270,25 @@
 
     let pollSections = ["normal_poll", "opinion_poll", "calendar_poll", "config_poll"];
     let selectRadios = document.querySelectorAll('input[name="select"]');
+
+    function showPollSection(radio) {
+      if (!radio.checked) { return; }
+      let target = radio.value + "_poll";
+      for (let j = 0; j < pollSections.length; j++) {
+        let el = document.getElementById(pollSections[j]);
+        if (el) { el.hidden = (pollSections[j] !== target); }
+      }
+    }
+
     for (let i = 0; i < selectRadios.length; i++) {
       selectRadios[i].addEventListener("change", function() {
-        if (!this.checked) { return; }
-        let target = this.value + "_poll";
-        for (let j = 0; j < pollSections.length; j++) {
-          let el = document.getElementById(pollSections[j]);
-          if (el) { el.hidden = (pollSections[j] !== target); }
-        }
+        showPollSection(this);
       });
+    }
+    // On reload the browser may restore a checked radio without firing
+    // "change"; sync the visible panel with the restored state.
+    for (let i = 0; i < selectRadios.length; i++) {
+      if (selectRadios[i].checked) { showPollSection(selectRadios[i]); }
     }
 
     function renumberList(list) {
