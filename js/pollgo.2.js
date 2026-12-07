@@ -268,8 +268,9 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
     }
 
     // Month/year picker with scrollable year and month columns (same layout as
-    // the time picker): years from viewYear-5 to viewYear+10, the currently
-    // displayed month and year preselected. Picking a month navigates to it.
+    // the time picker): years from currentYear-5 to currentYear+10, the
+    // currently displayed month and year preselected. Picking a month
+    // navigates to it.
     function renderPicker(lang) {
         let panel = document.createElement("div");
         panel.className = "pollgo-cal-picker";
@@ -277,9 +278,10 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         let cols = document.createElement("div");
         cols.className = "pollgo-cal-picker-cols";
 
+        let currentYear = today.getFullYear();
         let yearCol = document.createElement("div");
         yearCol.className = "pollgo-cal-picker-col";
-        for (let y = viewYear - 5; y <= viewYear + 10; y++) {
+        for (let y = currentYear - 5; y <= currentYear + 10; y++) {
             let yb = document.createElement("button");
             yb.type = "button";
             yb.className = "pollgo-cal-picker-option";
