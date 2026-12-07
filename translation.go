@@ -58,6 +58,7 @@ type Translation struct {
 	AddDateRange               string
 	PreviousMonth              string
 	NextMonth                  string
+	SelectMonthYear            string
 	InvalidDateRange           string
 	DeleteDateConfirm          string
 	DateAlreadyAdded           string

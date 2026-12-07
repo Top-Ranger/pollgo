@@ -30,6 +30,7 @@
     "AddDateRange": "Add date range",
     "PreviousMonth": "Previous month",
     "NextMonth": "Next month",
+    "SelectMonthYear": "Select month and year",
     "InvalidDateRange": "Start date must be before or equal to end date",
     "DeleteDateConfirm": "Delete this date including all its times?",
     "DateAlreadyAdded": "This date is already added",
