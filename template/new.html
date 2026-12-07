@@ -434,7 +434,8 @@
       remove: {{.Translation.Remove}},
       calendarWeek: {{.Translation.CalendarWeek}},
       close: {{.Translation.Close}},
-      currentMonth: {{.Translation.CurrentMonth}}
+      currentMonth: {{.Translation.CurrentMonth}},
+      isOverlayOpen: function() { return timeBackdrop.style.display === "flex"; }
     };
 
     let calendarList = document.getElementById("calendar_dates");

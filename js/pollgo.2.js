@@ -27,7 +27,8 @@
 // The picker can be closed via its close button, the ESC key or a click
 // anywhere outside of it; a "current month" button jumps back to today.
 // The month view can be navigated with the left/right arrow keys (unless
-// the picker is open or a text field is focused).
+// the picker is open, cfg.isOverlayOpen() reports an open overlay such as
+// the time picker, or a text field is focused).
 // calendarWeek is the label of the ISO 8601 week-number column (e.g. "KW").
 // Clicking the empty area of a calendar cell behaves like clicking the day.
 // Returns an object with refresh() and goTo(dateStr).
@@ -99,6 +100,7 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
             return;
         }
         if (pickerOpen) { return; }
+        if (cfg.isOverlayOpen && cfg.isOverlayOpen()) { return; }
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
         let t = e.target;
         if (t && (t.isContentEditable || (t.closest && t.closest("input, textarea, select")))) { return; }
