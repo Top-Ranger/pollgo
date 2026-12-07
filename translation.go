@@ -62,6 +62,10 @@ type Translation struct {
 	InvalidDateRange           string
 	DeleteDateConfirm          string
 	DateAlreadyAdded           string
+	Close                      string
+	CurrentMonth               string
+	DeleteAllTimeslots         string
+	DeleteAllTimeslotsConfirm  string
 	ExpertOptions              string
 	BulkInsert                 string
 	Question                   string

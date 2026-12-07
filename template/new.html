@@ -203,6 +203,12 @@
             <label><input type="checkbox" id="cal_su" name="cal_su"> {{.Translation.WeekdaySunday}}</label>
           </div>
         </details>
+        <details class="pollgo-expert">
+          <summary>{{.Translation.ExpertOptions}}</summary>
+          <p>
+            <button type="button" id="cal_delete_all" class="pollgo-delete-all">{{.Translation.DeleteAllTimeslots}}</button>
+          </p>
+        </details>
         <div id="calendar_dates" data-count="calendar_number_date" data-allow-empty="true" data-calendar="true" hidden></div>
       </fieldset>
 
@@ -406,6 +412,7 @@
     let msgInvalidRange = {{.Translation.InvalidDateRange}};
     let msgDeleteDate = {{.Translation.DeleteDateConfirm}};
     let msgDateExists = {{.Translation.DateAlreadyAdded}};
+    let msgDeleteAllTimeslots = {{.Translation.DeleteAllTimeslotsConfirm}};
 
     window.PollGoCalendar = {
       weekdays: [{{.Translation.WeekdayMonday}}, {{.Translation.WeekdayTuesday}}, {{.Translation.WeekdayWednesday}}, {{.Translation.WeekdayThursday}}, {{.Translation.WeekdayFriday}}, {{.Translation.WeekdaySaturday}}, {{.Translation.WeekdaySunday}}],
@@ -415,7 +422,9 @@
       wholeDay: {{.Translation.NoTime}},
       addTime: {{.Translation.AddTime}},
       remove: {{.Translation.Remove}},
-      calendarWeek: {{.Translation.CalendarWeek}}
+      calendarWeek: {{.Translation.CalendarWeek}},
+      close: {{.Translation.Close}},
+      currentMonth: {{.Translation.CurrentMonth}}
     };
 
     let calendarList = document.getElementById("calendar_dates");
@@ -816,6 +825,18 @@
           d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
         }
         if (firstAdded && calendarApi) { calendarApi.goTo(firstAdded); }
+      });
+    }
+
+    let calDeleteAll = document.getElementById("cal_delete_all");
+    if (calDeleteAll) {
+      calDeleteAll.addEventListener("click", function() {
+        if (!calendarList) { return; }
+        let rows = calendarList.querySelectorAll(":scope > .pollgo-row");
+        if (rows.length === 0) { return; }
+        if (!window.confirm(msgDeleteAllTimeslots)) { return; }
+        for (let i = 0; i < rows.length; i++) { rows[i].remove(); }
+        renumberList(calendarList);
       });
     }
   })();
