@@ -385,18 +385,6 @@ pre {
     margin: 0.4rem 0;
 }
 
-.pollgo-delete-all {
-    font: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    padding: 0.3rem 0.5rem;
-    margin: 0.4rem 0;
-    border: 2px solid #A00000;
-    border-radius: 0.3rem;
-    background-color: #FFFFFF;
-    color: #A00000;
-}
-
 .pollgo-cal {
     width: 100%;
     max-width: 30rem;
