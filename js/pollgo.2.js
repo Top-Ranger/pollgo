@@ -21,9 +21,13 @@
 //   onRemoveTime(dateStr, timeStr) // the x of a slot was clicked
 // }
 // Optional window.PollGoCalendar = { weekdays: [...7 names starting Monday...],
-// prevMonth, nextMonth, wholeDay, addTime, remove, calendarWeek, selectMonthYear }
+// prevMonth, nextMonth, wholeDay, addTime, remove, calendarWeek, selectMonthYear,
+// close, currentMonth }
 // customises labels. Clicking the month/year title opens a month/year picker.
+// The picker can be closed via its close button, the ESC key or a click
+// anywhere outside of it; a "current month" button jumps back to today.
 // calendarWeek is the label of the ISO 8601 week-number column (e.g. "KW").
+// Clicking the empty area of a calendar cell behaves like clicking the day.
 // Returns an object with refresh() and goTo(dateStr).
 function pollgoCreateCalendar(container, getSelected, handlers) {
     if (!container) {
@@ -40,6 +44,8 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
     let removeLabel = cfg.remove || "Remove";
     let weekLabel = cfg.calendarWeek || "KW";
     let selectMonthYearLabel = cfg.selectMonthYear || "Select month and year";
+    let closeLabel = cfg.close || "Close";
+    let currentMonthLabel = cfg.currentMonth || "Current month";
 
     // Short weekday labels for the narrow header cells (2024-01-01 was a
     // Monday); falls back to the full names if localization is unavailable.
@@ -60,6 +66,27 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
     let pickerOpen = false;
     let pickYear = viewYear;
     let pickMonth = viewMonth;
+
+    function closePicker() {
+        if (!pickerOpen) { return; }
+        pickerOpen = false;
+        render();
+    }
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            closePicker();
+        }
+    });
+
+    document.addEventListener("click", function(e) {
+        if (!pickerOpen) { return; }
+        let t = e.target;
+        if (!t || !t.closest) { return; }
+        if (t.closest(".pollgo-cal-picker")) { return; }
+        if (t.closest(".pollgo-cal-title")) { return; }
+        closePicker();
+    });
 
     function pollgoFormatDate(d) {
         let m = ("0" + (d.getMonth() + 1)).slice(-2);
@@ -123,13 +150,13 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         title.setAttribute("aria-expanded", pickerOpen ? "true" : "false");
         title.addEventListener("click", function() {
             if (pickerOpen) {
-                pickerOpen = false;
+                closePicker();
             } else {
                 pickYear = viewYear;
                 pickMonth = viewMonth;
                 pickerOpen = true;
+                render();
             }
-            render();
         });
         nav.appendChild(prev);
         nav.appendChild(title);
@@ -179,6 +206,11 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                 }
                 let dateStr = pollgoFormatDate(new Date(viewYear, viewMonth, day));
                 let isSelected = dateStr in selected;
+
+                td.addEventListener("click", function(e) {
+                    if (e.target !== td) { return; }
+                    if (handlers.onAddTime) { handlers.onAddTime(dateStr); }
+                });
 
                 let b = document.createElement("button");
                 b.type = "button";
@@ -275,6 +307,20 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         let panel = document.createElement("div");
         panel.className = "pollgo-cal-picker";
 
+        let head = document.createElement("div");
+        head.className = "pollgo-cal-picker-head";
+        let closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "pollgo-cal-picker-close";
+        closeBtn.textContent = "✕";
+        closeBtn.setAttribute("aria-label", closeLabel);
+        closeBtn.setAttribute("title", closeLabel);
+        closeBtn.addEventListener("click", function() {
+            closePicker();
+        });
+        head.appendChild(closeBtn);
+        panel.appendChild(head);
+
         let cols = document.createElement("div");
         cols.className = "pollgo-cal-picker-cols";
 
@@ -319,6 +365,22 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         cols.appendChild(monthCol);
 
         panel.appendChild(cols);
+
+        let actions = document.createElement("div");
+        actions.className = "pollgo-cal-picker-actions";
+        let currentBtn = document.createElement("button");
+        currentBtn.type = "button";
+        currentBtn.className = "pollgo-cal-picker-current";
+        currentBtn.textContent = currentMonthLabel;
+        currentBtn.addEventListener("click", function() {
+            viewYear = today.getFullYear();
+            viewMonth = today.getMonth();
+            pickerOpen = false;
+            render();
+        });
+        actions.appendChild(currentBtn);
+        panel.appendChild(actions);
+
         return panel;
     }
 
