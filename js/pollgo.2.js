@@ -26,6 +26,9 @@
 // customises labels. Clicking the month/year title opens a month/year picker.
 // The picker can be closed via its close button, the ESC key or a click
 // anywhere outside of it; a "current month" button jumps back to today.
+// The month view can be navigated with the left/right arrow keys (unless
+// the picker is open, cfg.isOverlayOpen() reports an open overlay such as
+// the time picker, or a text field is focused).
 // calendarWeek is the label of the ISO 8601 week-number column (e.g. "KW").
 // Clicking the empty area of a calendar cell behaves like clicking the day.
 // Returns an object with refresh() and goTo(dateStr).
@@ -73,10 +76,40 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         render();
     }
 
+    function goToPrevMonth() {
+        viewMonth--;
+        if (viewMonth < 0) {
+            viewMonth = 11;
+            viewYear--;
+        }
+        render();
+    }
+
+    function goToNextMonth() {
+        viewMonth++;
+        if (viewMonth > 11) {
+            viewMonth = 0;
+            viewYear++;
+        }
+        render();
+    }
+
     document.addEventListener("keydown", function(e) {
         if (e.key === "Escape") {
             closePicker();
+            return;
         }
+        if (pickerOpen) { return; }
+        if (cfg.isOverlayOpen && cfg.isOverlayOpen()) { return; }
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
+        let t = e.target;
+        if (t && (t.isContentEditable || (t.closest && t.closest("input, textarea, select")))) { return; }
+        if (e.key === "ArrowLeft") {
+            goToPrevMonth();
+        } else {
+            goToNextMonth();
+        }
+        e.preventDefault();
     });
 
     document.addEventListener("click", function(e) {
@@ -122,24 +155,14 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         prev.textContent = "\u2039";
         prev.setAttribute("aria-label", prevLabel);
         prev.addEventListener("click", function() {
-            viewMonth--;
-            if (viewMonth < 0) {
-                viewMonth = 11;
-                viewYear--;
-            }
-            render();
+            goToPrevMonth();
         });
         let next = document.createElement("button");
         next.type = "button";
         next.textContent = "\u203A";
         next.setAttribute("aria-label", nextLabel);
         next.addEventListener("click", function() {
-            viewMonth++;
-            if (viewMonth > 11) {
-                viewMonth = 0;
-                viewYear++;
-            }
-            render();
+            goToNextMonth();
         });
         let title = document.createElement("button");
         title.type = "button";
