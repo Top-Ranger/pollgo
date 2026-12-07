@@ -138,6 +138,7 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
 
         if (pickerOpen) {
             container.appendChild(renderPicker(lang));
+            scrollPickerToSelection();
             return;
         }
 
@@ -266,40 +267,44 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
         container.appendChild(table);
     }
 
-    // Month/year picker: years from viewYear-5 to viewYear+10, the currently
+    // Month/year picker with scrollable year and month columns (same layout as
+    // the time picker): years from viewYear-5 to viewYear+10, the currently
     // displayed month and year preselected. Picking a month navigates to it.
     function renderPicker(lang) {
         let panel = document.createElement("div");
         panel.className = "pollgo-cal-picker";
 
-        let yearsBox = document.createElement("div");
-        yearsBox.className = "pollgo-cal-picker-years";
+        let cols = document.createElement("div");
+        cols.className = "pollgo-cal-picker-cols";
+
+        let yearCol = document.createElement("div");
+        yearCol.className = "pollgo-cal-picker-col";
         for (let y = viewYear - 5; y <= viewYear + 10; y++) {
             let yb = document.createElement("button");
             yb.type = "button";
-            yb.className = "pollgo-cal-picker-year";
+            yb.className = "pollgo-cal-picker-option";
             yb.textContent = y;
             if (y === pickYear) {
-                yb.classList.add("pollgo-cal-picker-sel");
+                yb.classList.add("pollgo-cal-picker-option-sel");
             }
             yb.addEventListener("click", function() {
                 pickYear = y;
                 render();
             });
-            yearsBox.appendChild(yb);
+            yearCol.appendChild(yb);
         }
-        panel.appendChild(yearsBox);
+        cols.appendChild(yearCol);
 
-        let monthsBox = document.createElement("div");
-        monthsBox.className = "pollgo-cal-picker-months";
+        let monthCol = document.createElement("div");
+        monthCol.className = "pollgo-cal-picker-col pollgo-cal-picker-col-month";
         for (let m = 0; m < 12; m++) {
             let mb = document.createElement("button");
             mb.type = "button";
-            mb.className = "pollgo-cal-picker-month";
+            mb.className = "pollgo-cal-picker-option";
             mb.textContent = new Date(2000, m, 1).toLocaleString(lang, { month: "short" });
             mb.title = new Date(2000, m, 1).toLocaleString(lang, { month: "long" });
             if (m === pickMonth) {
-                mb.classList.add("pollgo-cal-picker-sel");
+                mb.classList.add("pollgo-cal-picker-option-sel");
             }
             mb.addEventListener("click", function() {
                 viewYear = pickYear;
@@ -307,11 +312,24 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                 pickerOpen = false;
                 render();
             });
-            monthsBox.appendChild(mb);
+            monthCol.appendChild(mb);
         }
-        panel.appendChild(monthsBox);
+        cols.appendChild(monthCol);
 
+        panel.appendChild(cols);
         return panel;
+    }
+
+    // Center the preselected year/month options inside their scrollable columns.
+    function scrollPickerToSelection() {
+        let cols = container.querySelectorAll(".pollgo-cal-picker-col");
+        for (let i = 0; i < cols.length; i++) {
+            let sel = cols[i].querySelector(".pollgo-cal-picker-option-sel");
+            if (sel) {
+                let relTop = sel.offsetTop - cols[i].offsetTop;
+                cols[i].scrollTop = Math.max(0, relTop - (cols[i].clientHeight - sel.clientHeight) / 2);
+            }
+        }
     }
 
     function goTo(dateStr) {

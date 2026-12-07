@@ -299,6 +299,7 @@ pre {
 }
 
 .pollgo-cal-picker {
+    display: inline-block;
     border: 1px solid var(--contra-dark);
     border-radius: 0.3rem;
     padding: 0.4rem;
@@ -306,38 +307,42 @@ pre {
     background-color: #FFFFFF;
 }
 
-.pollgo-cal-picker-years {
+.pollgo-cal-picker-cols {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem;
-    margin-bottom: 0.4rem;
+    gap: 0.3rem;
+    max-height: 30vh;
 }
 
-.pollgo-cal-picker-year,
-.pollgo-cal-picker-month {
-    border: none;
-    background: none;
-    font: inherit;
-    cursor: pointer;
-    padding: 0.25rem 0.4rem;
+.pollgo-cal-picker-col {
+    overflow-y: auto;
+    max-height: 30vh;
+    width: 4rem;
+    border: 1px solid #BBBBBB;
     border-radius: 0.2rem;
 }
 
-.pollgo-cal-picker-year:hover,
-.pollgo-cal-picker-month:hover {
+.pollgo-cal-picker-col-month {
+    width: 6rem;
+}
+
+.pollgo-cal-picker-option {
+    display: block;
+    width: 100%;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.25rem 0;
+    border: none;
+    background: none;
+    text-align: center;
+}
+
+.pollgo-cal-picker-option:hover {
     background-color: var(--primary-colour-light);
 }
 
-.pollgo-cal-picker-sel {
+.pollgo-cal-picker-option-sel {
     background-color: var(--primary-colour-light);
-    border: 2px solid var(--primary-colour);
     font-weight: bold;
-}
-
-.pollgo-cal-picker-months {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.2rem;
 }
 
 .pollgo-cal {
