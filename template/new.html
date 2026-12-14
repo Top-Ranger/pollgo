@@ -727,7 +727,7 @@
       if (timeBackdrop.style.display !== "flex") { return; }
       if (e.target === timeBackdrop) { closeTimePanel(); return; }
       if (timePanel.contains && timePanel.contains(e.target)) { return; }
-      if (e.target.closest && (e.target.closest(".pollgo-cal-day") || e.target.closest(".pollgo-cal-add"))) { return; }
+      if (e.target.closest && (e.target.closest(".pollgo-cal-day") || e.target.closest(".pollgo-cal-add") || e.target.closest(".pollgo-cal-slots") || e.target.closest("td.centre"))) { return; }
       closeTimePanel();
     });
 
