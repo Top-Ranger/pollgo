@@ -31,7 +31,8 @@
 // selected, the picker is open, cfg.isOverlayOpen() reports an open
 // overlay such as the time picker, or a text field is focused).
 // calendarWeek is the label of the ISO 8601 week-number column (e.g. "KW").
-// Clicking the empty area of a calendar cell behaves like clicking the day.
+// Clicking a non-text area of a calendar cell behaves like clicking the "+"
+// button; clicking an empty (dateless) cell does nothing.
 // Returns an object with refresh() and goTo(dateStr).
 function pollgoCreateCalendar(container, getSelected, handlers) {
     if (!container) {
@@ -233,7 +234,9 @@ function pollgoCreateCalendar(container, getSelected, handlers) {
                 let isSelected = dateStr in selected;
 
                 td.addEventListener("click", function(e) {
-                    if (e.target !== td) { return; }
+                    let t = e.target;
+                    if (t.closest && t.closest("button")) { return; }
+                    if (t.classList && (t.classList.contains("pollgo-cal-slot-time") || t.classList.contains("pollgo-cal-whole"))) { return; }
                     if (handlers.onAddTime) { handlers.onAddTime(dateStr); }
                 });
 
